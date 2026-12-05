@@ -39,7 +39,7 @@ export default function App() {
       <header className="project-header">
         <div>
           <h1>WindShelter</h1>
-          <p>370 Jay Street to Jay St–MetroTech</p>
+          <p>Clark Hall to NYU Tandon · 55 Clark Street → 6 MetroTech</p>
         </div>
         <div className="scenario-switch" role="group" aria-label="Data source">
           {(['demo', 'field'] as const).map((option) => (

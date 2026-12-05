@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import pointDemo from './demo.json';
 import pointField from './field.json';
 import { demoScenario, fieldScenario } from './scenarios';
-import { rankRoutes } from '../segments/rankRoutes';
+import { pathLengthMeters } from '../segments/pathLength';
+import { rankRoutes, summarizeRoute } from '../segments/rankRoutes';
 
 function assertBrooklynPosition([lat, lng]: number[]) {
   expect(lat).toBeGreaterThan(40.69);
   expect(lat).toBeLessThan(40.70);
-  expect(lng).toBeGreaterThan(-73.99);
+  expect(lng).toBeGreaterThan(-74);
   expect(lng).toBeLessThan(-73.98);
 }
 
@@ -41,22 +42,24 @@ describe('WindShelter data', () => {
     }
   });
 
-  it('matches the 42-second demo and exposes only B2 as windy', () => {
+  it('models Tillary as the shorter route with a windier peak segment', () => {
     const [a, b] = demoScenario.routes;
-    const time = (segments: typeof a.segments) =>
-      segments.reduce((total, segment) => total + segment.walkSeconds, 0);
-    const energy = (segments: typeof a.segments) =>
-      segments.reduce((total, segment) => total + segment.walkSeconds * segment.meanWindMps, 0);
-    expect([time(a.segments), time(b.segments)]).toEqual([220, 262]);
-    expect(energy(a.segments) / time(a.segments)).toBe(4);
-    expect(energy(b.segments) / time(b.segments)).toBe(704 / 262);
-    const alerts = [...a.segments, ...b.segments].filter(segment => segment.meanWindMps >= 7);
-    expect(alerts.map(({ id, walkSeconds, meanWindMps }) => ({ id, walkSeconds, meanWindMps })))
-      .toEqual([{ id: 'B2', walkSeconds: 30, meanWindMps: 8 }]);
-    expect([30, 41, 42, 60].map(budget => rankRoutes(demoScenario, budget).recommendedId))
-      .toEqual(['A', 'A', 'B', 'B']);
+    const [shorter, calmer] = [summarizeRoute(a), summarizeRoute(b)];
+    const length = (segments: typeof a.segments) =>
+      Math.round(segments.reduce((total, { path }) => total + pathLengthMeters(path), 0));
+    expect([length(a.segments), length(b.segments)]).toEqual([845, 1012]);
+    expect([shorter.totalSeconds, calmer.totalSeconds]).toEqual([626, 751]);
+    expect(shorter.averageWindMps).toBeCloseTo(5.32);
+    expect(calmer.averageWindMps).toBeCloseTo(3.37);
+    expect(shorter.windySegmentIds).toEqual(['A2']);
+    expect(calmer.windySegmentIds).toEqual([]);
+    expect(shorter.peakWindSegment).toMatchObject({ id: 'A2', walkSeconds: 165, meanWindMps: 8.6 });
+    expect(calmer.peakWindSegment).toMatchObject({ id: 'B3', meanWindMps: 4.2 });
+    expect(Math.round(pathLengthMeters(shorter.peakWindSegment!.path))).toBe(223);
+    expect([124, 125].map(budget => rankRoutes(demoScenario, budget).recommendedId)).toEqual(['A', 'B']);
     expect(rankRoutes(fieldScenario, 60)).toMatchObject({
       status: 'insufficient-data', recommendedId: null,
     });
+    expect(fieldScenario.routes.map(route => summarizeRoute(route).peakWindSegment)).toEqual([null, null]);
   });
 });

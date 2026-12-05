@@ -21,7 +21,7 @@ type RouteMapProps = {
 };
 
 const routeColors = ['#185ba4', '#6943a5'];
-const defaultCenter: [number, number] = [40.6924, -73.9875];
+const defaultCenter: [number, number] = [40.6958, -73.9905];
 const warningColor = '#d45500';
 
 function FitScenario({ scenario, resetCount }: { scenario: Scenario; resetCount: number }) {
@@ -44,7 +44,7 @@ function FitScenario({ scenario, resetCount }: { scenario: Scenario; resetCount:
     }
 
     map.fitBounds([[south, west], [north, east]], {
-      padding: [34, 34],
+      padding: [34, 42],
       maxZoom: 17,
       animate: false,
     });
@@ -77,8 +77,8 @@ export function RouteMap({
     const start = first && first.length >= 2 ? first[0] : undefined;
     const finish = last && last.length >= 2 ? last[last.length - 1] : undefined;
 
-    if (start) endpoints.set(`start,${start.join(',')}`, { position: start, label: 'Start' });
-    if (finish) endpoints.set(`finish,${finish.join(',')}`, { position: finish, label: 'Subway' });
+    if (start) endpoints.set(`start,${start.join(',')}`, { position: start, label: 'Clark Hall' });
+    if (finish) endpoints.set(`finish,${finish.join(',')}`, { position: finish, label: '6 MetroTech' });
   }
 
   return (
@@ -86,7 +86,7 @@ export function RouteMap({
       <header className="wind-shelter-map__header">
         <div>
           <h2>Route map</h2>
-          <p>Choose a complete walk to the subway.</p>
+          <p>Choose a complete walk to NYU Tandon.</p>
         </div>
         <button type="button" disabled={segments.length === 0} onClick={() => setResetCount((count) => count + 1)}>
           Fit routes
@@ -96,6 +96,7 @@ export function RouteMap({
         className="wind-shelter-map__canvas"
         center={defaultCenter}
         zoom={15}
+        zoomSnap={0.25}
         scrollWheelZoom={false}
       >
         <TileLayer

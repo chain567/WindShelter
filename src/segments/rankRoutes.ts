@@ -1,4 +1,4 @@
-import type { Scenario, Route, RouteSummary, RankingResult } from './types'
+import type { Scenario, Route, RouteSummary, RankingResult, Segment } from './types'
 
 export const WIND_ALERT_MPS = 7
 
@@ -8,14 +8,17 @@ export function summarizeRoute(route: Route): RouteSummary {
   let completeTime = route.segments.length > 0
   let completeWind = true
   const windySegmentIds: string[] = []
+  let peakWindSegment: Segment | null = null
 
-  for (const { id, walkSeconds, meanWindMps } of route.segments) {
+  for (const segment of route.segments) {
+    const { id, walkSeconds, meanWindMps } = segment
     const validTime = walkSeconds !== null && Number.isFinite(walkSeconds) && walkSeconds > 0
     const validWind = meanWindMps !== null && Number.isFinite(meanWindMps) && meanWindMps >= 0
     if (validTime) seconds += walkSeconds
     else completeTime = false
     if (!validWind) completeWind = false
     if (validTime && validWind) weightedWind += walkSeconds * meanWindMps
+    if (validWind && meanWindMps > (peakWindSegment?.meanWindMps ?? -Infinity)) peakWindSegment = segment
     if (validWind && meanWindMps >= WIND_ALERT_MPS) windySegmentIds.push(id)
   }
 
@@ -23,6 +26,7 @@ export function summarizeRoute(route: Route): RouteSummary {
     routeId: route.id,
     totalSeconds: completeTime ? seconds : null,
     averageWindMps: completeTime && completeWind ? weightedWind / seconds : null,
+    peakWindSegment: completeWind ? peakWindSegment : null,
     windySegmentIds,
   }
 }
