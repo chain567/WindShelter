@@ -99,7 +99,7 @@ export function RouteMap({
   }
 
   return (
-    <section className="wind-shelter-map" aria-label="Walking routes and segment wind">
+    <section id="route-map" tabIndex={-1} className="wind-shelter-map" aria-label="Walking routes and segment wind">
       <header className="wind-shelter-map__header">
         <h2>Route map</h2>
         <button type="button" disabled={segments.length === 0} onClick={() => setResetCount((count) => count + 1)}>

@@ -1,5 +1,6 @@
 ﻿import { useState } from 'react';
 import { RouteMap } from './components/RouteMap';
+import { RouteInsights } from './components/RouteInsights';
 import { summarizeRoute, WIND_ALERT_MPS } from './segments/rankRoutes';
 import { demoScenario, fieldScenario } from './segments/scenarios';
 import type { Scenario } from './segments/types';
@@ -46,6 +47,12 @@ export default function App() {
     setSelectedSegmentId((previous) => previous === segmentId ? null : segmentId);
   }
 
+  function locateSegment(ownerId: string, segmentId: string) {
+    setRouteId(ownerId);
+    setSelectedSegmentId(segmentId);
+    document.getElementById('route-map')?.focus();
+  }
+
   return (
     <main className="wind-shelter">
       <header className="project-header">
@@ -71,6 +78,10 @@ export default function App() {
           ))}
         </div>
       </header>
+      <nav className="insights-nav" aria-label="WindShelter views">
+        <a href="#route-map">Route map</a>
+        <a href="#route-insights">Route Insights</a>
+      </nav>
 
       <div className="route-workspace">
         <div className="route-decision" role="status">
@@ -157,6 +168,13 @@ export default function App() {
           </p>
         </div>
       </div>
+      <RouteInsights
+        routes={routes}
+        fieldRoutes={fieldScenario.routes}
+        source={source}
+        selectedSegmentId={selectedSegmentId}
+        onLocateSegment={locateSegment}
+      />
     </main>
   );
 }
