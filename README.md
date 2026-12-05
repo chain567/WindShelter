@@ -26,7 +26,7 @@ The page opens with distance-based walking times and simulated wind speeds. Comp
 
 The demo highlights segments with a mean wind speed of at least 7 m/s. Select a segment to inspect its estimate. Switch to **Field survey** to see field data, with pending estimates shown for missing measurements.
 
-**Route Insights** compares the two walks, shows wind against elapsed walking time, and lists missing field observations. Select a segment in the profile to locate it on the map. On phones, the bottom navigation switches between the map, route cards, and insights.
+**Plan** accepts Clark Hall and NYU Tandon by name or address in either direction. **Route Insights** compares the two walks, shows wind against elapsed walking time, and lists missing field observations. Select a segment in the profile to locate it on the map. Swipe left or right on phones outside the map and form controls, or use the page navigation.
 
 ## Run the tests
 

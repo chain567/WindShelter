@@ -19,6 +19,8 @@ type RouteMapProps = {
   selectedRouteId: string | null;
   windySegmentIds: string[];
   selectedSegmentId: string | null;
+  originLabel: string;
+  destinationLabel: string;
   onSelectRoute: (id: string) => void;
   onInspectSegment: (routeId: string, segmentId: string) => void;
 };
@@ -75,6 +77,8 @@ export function RouteMap({
   selectedRouteId,
   windySegmentIds,
   selectedSegmentId,
+  originLabel,
+  destinationLabel,
   onSelectRoute,
   onInspectSegment,
 }: RouteMapProps) {
@@ -97,8 +101,9 @@ export function RouteMap({
     const start = first && first.length >= 2 ? first[0] : undefined;
     const finish = last && last.length >= 2 ? last[last.length - 1] : undefined;
 
-    if (start) endpoints.set(`start,${start.join(',')}`, { position: start, label: 'Clark Hall', direction: 'right' });
-    if (finish) endpoints.set(`finish,${finish.join(',')}`, { position: finish, label: '6 MetroTech', direction: 'left' });
+    const startDirection = start && finish && start[1] > finish[1] ? 'left' : 'right';
+    if (start) endpoints.set(`start,${start.join(',')}`, { position: start, label: `Start · ${originLabel}`, direction: startDirection });
+    if (finish) endpoints.set(`finish,${finish.join(',')}`, { position: finish, label: `Finish · ${destinationLabel}`, direction: startDirection === 'left' ? 'right' : 'left' });
   }
 
   return (

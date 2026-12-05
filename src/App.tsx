@@ -1,19 +1,16 @@
 ﻿import { useState } from 'react';
 import { RouteMap } from './components/RouteMap';
 import { RouteInsights } from './components/RouteInsights';
-import { useMobileViews } from './MobileViews';
+import { TripPlanner } from './components/TripPlanner';
+import { useViews, views } from './MobileViews';
 import './MobileViews.css';
 import { summarizeRoute } from './segments/rankRoutes';
 import { pathLengthMeters } from './segments/pathLength';
-import { demoScenario, fieldScenario } from './segments/scenarios';
+import { endpointsFor, places, trips } from './segments/trip';
+import type { TripDirection } from './segments/trip';
 import type { Scenario } from './segments/types';
 
 const formatNumber = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
-const views = [
-  { id: 'route-map', label: 'Map', desktopLabel: 'Route map' },
-  { id: 'compare-routes', label: 'Routes', desktopLabel: 'Compare routes' },
-  { id: 'route-insights', label: 'Insights', desktopLabel: 'Route Insights' },
-] as const;
 
 function measurement(value: number | null, unit: string) {
   return value === null ? 'Pending' : `${formatNumber.format(value)} ${unit}`;
@@ -33,11 +30,13 @@ function routeDistance(meters: number) {
 }
 
 export default function App() {
-  const { mobile, view } = useMobileViews();
+  const { mobile, view, previous, next, swipe } = useViews();
+  const [direction, setDirection] = useState<TripDirection>('to-tandon');
   const [source, setSource] = useState<Scenario['source']>('demo');
   const [routeId, setRouteId] = useState<string | null>(null);
   const [selectedSegmentId, setSelectedSegmentId] = useState<string | null>(null);
-  const scenario = source === 'demo' ? demoScenario : fieldScenario;
+  const [origin, destination] = endpointsFor(direction);
+  const scenario = trips[direction][source];
   const routes = scenario.routes.map((route) => ({
     route,
     summary: summarizeRoute(route),
@@ -55,27 +54,29 @@ export default function App() {
     setSelectedSegmentId(null);
   }
 
-  function toggleSegment(ownerId: string, segmentId: string) {
-    setRouteId(ownerId);
-    setSelectedSegmentId((previous) => previous === segmentId ? null : segmentId);
-  }
-
   function locateSegment(ownerId: string, segmentId: string) {
     setRouteId(ownerId);
     setSelectedSegmentId(segmentId);
-    if (mobile && view !== 'route-map') {
+    if (view !== 'route-map') {
       window.location.hash = 'route-map';
     } else {
       document.getElementById('route-map')?.focus();
     }
   }
 
+  function planTrip(nextDirection: TripDirection) {
+    setDirection(nextDirection);
+    setRouteId(null);
+    setSelectedSegmentId(null);
+    window.location.hash = 'route-map';
+  }
+
   return (
-    <main className="wind-shelter" data-mobile-view={mobile ? view : undefined}>
+    <main className="wind-shelter" data-current-view={view} data-mobile-view={mobile ? view : undefined} {...swipe}>
       <header className="project-header">
         <div>
           <h1>WindShelter</h1>
-          <p>Clark Hall <span aria-hidden="true">→</span><span className="sr-only"> to </span> NYU Tandon</p>
+          <p>{places[origin].name} <span aria-hidden="true">→</span><span className="sr-only"> to </span> {places[destination].name}</p>
         </div>
         <div className="scenario-switch" role="group" aria-label="Data source">
           {(['demo', 'field'] as const).map((option) => (
@@ -96,23 +97,24 @@ export default function App() {
         </div>
       </header>
       <nav className="insights-nav" aria-label="WindShelter views">
-        {views.map(({ id, label, desktopLabel }) => (
+        {views.map(({ id, label }) => (
           <a
             href={`#${id}`}
             key={id}
-            aria-current={mobile && id === view ? 'location' : undefined}
+            aria-current={id === view ? 'page' : undefined}
             onClick={(event) => {
-              if (!mobile || id !== view || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+              if (id !== view || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
               window.scrollTo(0, 0);
             }}
           >
-            {mobile ? label : desktopLabel}
+            {label}
           </a>
         ))}
       </nav>
 
-      {(!mobile || view !== 'route-insights') && (
+      {view === 'plan-walk' && <TripPlanner direction={direction} onPlan={planTrip} />}
+      {(view === 'route-map' || view === 'compare-routes') && (
         <div className="route-workspace">
           <div className="route-decision" role="status">
             {selected ? (
@@ -129,7 +131,7 @@ export default function App() {
               </>
             ) : <strong>No routes available</strong>}
           </div>
-          {mobile && view === 'route-map' && routes.length > 1 && (
+          {view === 'route-map' && routes.length > 1 && (
             <div className="mobile-walk-picker" role="group" aria-label="Select a walk">
               {routes.map(({ route }) => (
                 <button type="button" key={route.id} data-route={route.id} aria-pressed={route.id === selectedId} onClick={() => selectRoute(route.id)}>
@@ -138,17 +140,19 @@ export default function App() {
               ))}
             </div>
           )}
-          {(!mobile || view === 'route-map') && (
+          {view === 'route-map' && (
             <RouteMap
               scenario={scenario}
               selectedRouteId={selectedId}
               windySegmentIds={windyIds}
               selectedSegmentId={selectedSegmentId}
+              originLabel={places[origin].mapLabel}
+              destinationLabel={places[destination].mapLabel}
               onSelectRoute={selectRoute}
               onInspectSegment={locateSegment}
             />
           )}
-          {(!mobile || view === 'compare-routes') && (
+          {view === 'compare-routes' && (
             <div className="route-cards" id="compare-routes" tabIndex={-1}>
               {routes.map(({ route, summary, meters }) => {
                 const isSelected = route.id === selectedId;
@@ -193,7 +197,7 @@ export default function App() {
                               aria-pressed={selectedSegmentId === segment.id}
                               disabled={segment.path.length < 2}
                               data-wind-alert={windy}
-                              onClick={() => mobile ? locateSegment(route.id, segment.id) : toggleSegment(route.id, segment.id)}
+                              onClick={() => locateSegment(route.id, segment.id)}
                             >
                               <span className="segment-list__id">{segment.id}</span>
                               <span className="segment-list__description">
@@ -221,15 +225,19 @@ export default function App() {
           )}
         </div>
       )}
-      {(!mobile || view === 'route-insights') && (
+      {view === 'route-insights' && (
         <RouteInsights
           routes={routes}
-          fieldRoutes={fieldScenario.routes}
+          fieldRoutes={trips[direction].field.routes}
           source={source}
           selectedSegmentId={selectedSegmentId}
           onLocateSegment={locateSegment}
         />
       )}
+      <nav className="view-pager" aria-label="Adjacent pages">
+        <span>{previous && <a href={`#${previous.id}`}><span aria-hidden="true">← </span>{previous.label}</a>}</span>
+        <span>{next && <a href={`#${next.id}`}>{next.label}<span aria-hidden="true"> →</span></a>}</span>
+      </nav>
     </main>
   );
 }

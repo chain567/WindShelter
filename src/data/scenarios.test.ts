@@ -4,6 +4,7 @@ import pointField from './field.json';
 import { demoScenario, fieldScenario } from './scenarios';
 import { pathLengthMeters } from '../segments/pathLength';
 import { rankRoutes, summarizeRoute } from '../segments/rankRoutes';
+import { endpointsFor, findPlace, trips } from '../segments/trip';
 
 function assertBrooklynPosition([lat, lng]: number[]) {
   expect(lat).toBeGreaterThan(40.69);
@@ -13,6 +14,23 @@ function assertBrooklynPosition([lat, lng]: number[]) {
 }
 
 describe('WindShelter data', () => {
+  it('recognizes demo addresses and reverses the trip without changing its estimated totals', () => {
+    expect(findPlace(' 55 Clark St. ')).toBe('clark');
+    expect(findPlace('6 MetroTech Center')).toBe('tandon');
+    expect(findPlace('Somewhere else')).toBeUndefined();
+    expect(endpointsFor('to-clark')).toEqual(['tandon', 'clark']);
+
+    for (const [index, route] of demoScenario.routes.entries()) {
+      const reversed = trips['to-clark'].demo.routes[index];
+      expect(reversed.segments.map(({ id }) => id)).toEqual(route.segments.map(({ id }) => id).reverse());
+      expect(reversed.segments[0].path[0]).toEqual(route.segments.at(-1)?.path.at(-1));
+      expect(reversed.segments.at(-1)?.path.at(-1)).toEqual(route.segments[0].path[0]);
+      expect(summarizeRoute(reversed).totalSeconds).toBe(summarizeRoute(route).totalSeconds);
+      expect(summarizeRoute(reversed).averageWindMps).toBeCloseTo(summarizeRoute(route).averageWindMps!);
+      expect(summarizeRoute(trips['to-clark'].field.routes[index]).totalSeconds).toBeNull();
+    }
+  });
+
   it.each([pointDemo, pointField])('connects the mapped point-based routes in $source', scenario => {
     const [first, second] = scenario.routes;
     expect(first.path[0]).toEqual(second.path[0]);
