@@ -181,8 +181,8 @@ export function RouteInsights({ routes, fieldRoutes, source, selectedRouteId, se
         )}
       </section>
 
-      <section className="insights-panel" aria-labelledby="insights-field">
-        <h3 id="insights-field">Field survey progress</h3>
+      <details className="insights-panel insights-field">
+        <summary>Field survey progress</summary>
         <div className="insights-comparisons">
           {fieldRoutes.map((route) => {
             const pending = route.segments.filter(({ walkSeconds, meanWindMps }) => !timeKnown(walkSeconds) || !windKnown(meanWindMps));
@@ -214,7 +214,7 @@ export function RouteInsights({ routes, fieldRoutes, source, selectedRouteId, se
           })}
         </div>
         {fieldRoutes.length === 0 && <p className="profile-note">No field routes available.</p>}
-      </section>
+      </details>
     </section>
   );
 }

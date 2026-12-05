@@ -11,7 +11,7 @@ Compare the time and wind exposure of two walks between Clark Hall at 55 Clark S
 | **Plan** | Choose Clark Hall and NYU Tandon by name or address, then swap them for the return trip. |
 | **Map** | Select a route and locate its wind alerts. The selected route is solid green, the alternative is dashed blue, and wind alerts are orange. |
 | **Routes** | Compare mapped distance, estimated time, time-weighted average wind, and the highest-wind segment's mean and length. Select any segment to find it on the map. |
-| **Insights** | See the time-and-wind trade-off, inspect wind along each walk, and check the progress of field measurements. |
+| **Insights** | See the time-and-wind trade-off, inspect wind along each walk, and expand **Field survey progress** to check observations. |
 
 On phones, use the bottom navigation or swipe between views outside the map and form controls.
 
