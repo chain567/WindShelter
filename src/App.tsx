@@ -116,8 +116,20 @@ export default function App() {
       {view === 'plan-walk' && <TripPlanner direction={direction} onPlan={planTrip} />}
       {(view === 'route-map' || view === 'compare-routes') && (
         <div className="route-workspace">
-          <div className="sr-only" role="status">
-            {selected ? `Selected walk: ${selected.route.label}` : 'No routes available'}
+          <div className={view === 'route-map' ? 'route-decision' : 'sr-only'} role="status">
+            {view === 'route-map' && selected ? (
+              <>
+                <span className="route-decision__label">Selected walk</span>
+                <strong>{selected.route.label}</strong>
+                <span>
+                  {selected.summary.totalSeconds === null ? 'Walk time pending' : walkingTime(selected.summary.totalSeconds)}
+                  {' · '}{routeDistance(selected.meters)}{' · '}
+                  {selected.summary.averageWindMps === null
+                    ? 'Wind measurements pending'
+                    : `${measurement(selected.summary.averageWindMps, 'm/s')} average`}
+                </span>
+              </>
+            ) : selected ? `Selected walk: ${selected.route.label}` : 'No routes available'}
           </div>
           {view === 'route-map' && routes.length > 1 && (
             <div className="mobile-walk-picker" role="group" aria-label="Select a walk">

@@ -95,6 +95,21 @@ button, input { font: inherit; }
 
 .route-workspace > .wind-shelter-map { grid-area: map; }
 .route-cards { display: grid; grid-area: cards; gap: 0.7rem; min-width: 0; }
+.route-decision {
+  display: grid;
+  grid-area: decision;
+  gap: 0.32rem;
+  min-height: 6rem;
+  align-content: center;
+  padding: 0.95rem 1rem;
+  border-radius: 0.75rem;
+  background: #1b392f;
+  color: #f4fbf0;
+  overflow-wrap: anywhere;
+}
+.route-decision strong { font-size: clamp(1.1rem, 2vw, 1.4rem); letter-spacing: -0.025em; line-height: 1.12; }
+.route-decision span { font-size: 0.81rem; line-height: 1.4; }
+.route-decision .route-decision__label { font-size: 0.74rem; font-weight: 650; color: #c5dfce; }
 
 .route-card {
   --route-color: var(--route-alternative);
