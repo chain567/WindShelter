@@ -26,13 +26,15 @@ function windLevel(speed: number | null) {
 
 export default function App() {
   const [source, setSource] = useState<Scenario['source']>('demo');
-  const [routeId, setRouteId] = useState(demoScenario.routes[0]?.id ?? '');
+  const [routeId, setRouteId] = useState<string | null>(null);
   const [selectedSegmentId, setSelectedSegmentId] = useState<string | null>(null);
   const scenario = source === 'demo' ? demoScenario : fieldScenario;
-  const selectedRoute = scenario.routes.find((route) => route.id === routeId) ?? scenario.routes[0];
-  const summaries = scenario.routes.map(summarizeRoute);
-  const selectedSummary = summaries.find(({ routeId: id }) => id === selectedRoute?.id);
-  const windyIds = selectedSummary?.windySegmentIds ?? [];
+  const routes = scenario.routes.map((route) => ({ route, summary: summarizeRoute(route) }))
+    .sort((a, b) => (a.summary.totalSeconds ?? Infinity) - (b.summary.totalSeconds ?? Infinity));
+  const fastestSeconds = routes[0]?.summary.totalSeconds;
+  const selected = routes.find(({ route }) => route.id === routeId) ?? routes[0];
+  const selectedId = selected?.route.id ?? null;
+  const windyIds = routes.flatMap(({ summary }) => summary.windySegmentIds);
 
   function selectSegment(segmentId: string) {
     const owner = scenario.routes.find(({ segments }) => segments.some(({ id }) => id === segmentId));
@@ -69,27 +71,13 @@ export default function App() {
 
       <div className="route-workspace">
         <div className="route-controls">
-          <label className="route-picker">
-            Choose a route
-            <select
-              value={selectedRoute?.id ?? ''}
-              disabled={!selectedRoute}
-              onChange={(event) => {
-                setRouteId(event.currentTarget.value);
-                setSelectedSegmentId(null);
-              }}
-            >
-              {!selectedRoute && <option value="">No routes available</option>}
-              {scenario.routes.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-            </select>
-          </label>
-          {selectedRoute && selectedSummary && (
-            <p className="route-decision" data-pending={selectedSummary.averageWindMps === null} role="status">
+          {selected && (
+            <p className="route-decision" data-pending={selected.summary.averageWindMps === null} role="status">
               <small>Selected route</small>
-              <strong>{selectedRoute.label}</strong>
-              <span>{selectedSummary.averageWindMps === null
+              <strong>{selected.route.label}</strong>
+              <span>{selected.summary.averageWindMps === null
                 ? 'Field measurements pending'
-                : `${windLevel(selectedSummary.averageWindMps)} · ${measurement(selectedSummary.averageWindMps, 'm/s')} average · ${walkingTime(selectedSummary.totalSeconds)}`}</span>
+                : `${windLevel(selected.summary.averageWindMps)} · ${measurement(selected.summary.averageWindMps, 'm/s')} average · ${walkingTime(selected.summary.totalSeconds)}`}</span>
             </p>
           )}
         </div>
@@ -97,7 +85,7 @@ export default function App() {
         <RouteMap
           key={source}
           scenario={scenario}
-          selectedRouteId={selectedRoute?.id ?? null}
+          selectedRouteId={selectedId}
           windySegmentIds={windyIds}
           selectedSegmentId={selectedSegmentId}
           onSelectSegment={selectSegment}
@@ -106,17 +94,25 @@ export default function App() {
         <section className="route-comparison" aria-labelledby="compare-heading">
           <h2 id="compare-heading">Compare routes</h2>
           <div className="route-cards">
-            {scenario.routes.map((route) => {
-              const summary = summaries.find((candidate) => candidate.routeId === route.id);
-              const selected = route.id === selectedRoute?.id;
+            {routes.map(({ route, summary }) => {
+              const isSelected = route.id === selectedId;
+              const additionalTime = summary.totalSeconds !== null && fastestSeconds != null
+                ? summary.totalSeconds - fastestSeconds : null;
               return (
-                <section key={route.id} className="route-card" data-route={route.id} data-selected={selected} aria-label={route.label}>
-                  <h3><span className="route-id">{route.id}</span>{route.label}</h3>
+                <section key={route.id} className="route-card" data-route={route.id} data-selected={isSelected} aria-label={route.label}>
+                  <h3>
+                    <button type="button" className="choose-route" aria-pressed={isSelected}
+                      onClick={() => { setRouteId(route.id); setSelectedSegmentId(null); }}>
+                      <span className="route-id" aria-hidden="true">{route.id}</span>{route.label}
+                    </button>
+                  </h3>
+                  {additionalTime !== null && <p className="route-difference">{additionalTime === 0
+                    ? 'Shortest walk' : `+${additionalTime} sec vs. shortest walk`}</p>}
                   <dl className="route-totals">
-                    <div><dt>Walk</dt><dd>{walkingTime(summary?.totalSeconds ?? null)}</dd></div>
-                    <div><dt>Average wind</dt><dd>{measurement(summary?.averageWindMps ?? null, 'm/s')}</dd></div>
+                    <div><dt>Walk</dt><dd>{walkingTime(summary.totalSeconds)}</dd></div>
+                    <div><dt>Average wind</dt><dd>{measurement(summary.averageWindMps, 'm/s')}</dd></div>
                   </dl>
-                  {selected && <ul className="segment-list">
+                  <ul className="segment-list">
                     {route.segments.map((segment) => (
                       <li key={segment.id}>
                         <button
@@ -133,11 +129,12 @@ export default function App() {
                         </button>
                       </li>
                     ))}
-                  </ul>}
+                  </ul>
                 </section>
               );
             })}
           </div>
+          <p className="delay-note">Wind-related walking delays have yet to be measured.</p>
         </section>
       </div>
 

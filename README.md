@@ -17,7 +17,7 @@ Open the local URL printed by Vite, usually <http://localhost:5173>. Use Ctrl+C 
 
 ## Try the demo
 
-The page opens with simulated walking times and wind speeds. Use **Choose a route** or click a route on the map.
+The page opens with simulated walking times and wind speeds. Compare both route cards, then select a route by its name or by tapping the map. Walking-time differences compare baseline durations. Wind-related delay is unknown.
 
 | Route | Estimated walk | Estimated average wind | Windy segment |
 | --- | ---: | --- | --- |
