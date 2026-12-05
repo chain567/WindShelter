@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { latLngBounds } from 'leaflet';
 import {
   CircleMarker,
@@ -10,19 +10,21 @@ import {
   useMap,
 } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import type { Scenario } from '../segments/types';
+import type { Scenario, Segment } from '../segments/types';
 import './RouteMap.css';
 
 type RouteMapProps = {
   scenario: Scenario;
   selectedRouteId: string | null;
   windySegmentIds: string[];
+  selectedSegmentId: string | null;
   onSelectRoute: (id: string) => void;
 };
 
-const routeColors = ['#185ba4', '#6943a5'];
+const routeColors = ['var(--route-a, #126854)', 'var(--route-b, #235a90)'];
 const defaultCenter: [number, number] = [40.6924, -73.9875];
-const warningColor = '#d45500';
+const warningColor = 'var(--warning, #b7480a)';
+const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
 
 function FitScenario({ scenario, resetCount }: { scenario: Scenario; resetCount: number }) {
   const map = useMap();
@@ -53,10 +55,24 @@ function FitScenario({ scenario, resetCount }: { scenario: Scenario; resetCount:
   return null;
 }
 
+function RevealSegment({ segment }: { segment: Segment | undefined }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!segment) return;
+    const bounds = latLngBounds(segment.path);
+    if (map.getBounds().pad(-0.14).contains(bounds)) return;
+    map.fitBounds(bounds, { padding: [34, 34], maxZoom: map.getZoom(), animate: false });
+  }, [map, segment]);
+
+  return null;
+}
+
 export function RouteMap({
   scenario,
   selectedRouteId,
   windySegmentIds,
+  selectedSegmentId,
   onSelectRoute,
 }: RouteMapProps) {
   const [resetCount, setResetCount] = useState(0);
@@ -69,6 +85,7 @@ export function RouteMap({
   const segments = routeLayers.flatMap((layer) => layer.segments);
   const windyIds = new Set(windySegmentIds);
   const windySegments = segments.filter(({ id }) => windyIds.has(id));
+  const selected = segments.find(({ id }) => id === selectedSegmentId);
   const endpoints = new Map<string, { position: [number, number]; label: string }>();
 
   for (const layer of routeLayers) {
@@ -84,14 +101,33 @@ export function RouteMap({
   return (
     <section className="wind-shelter-map" aria-label="Walking routes and segment wind">
       <header className="wind-shelter-map__header">
-        <div>
-          <h2>Route map</h2>
-          <p>Choose a complete walk to the subway.</p>
-        </div>
+        <h2>Route map</h2>
         <button type="button" disabled={segments.length === 0} onClick={() => setResetCount((count) => count + 1)}>
           Fit routes
         </button>
       </header>
+      {segments.length > 0 && (
+        <div className="map-inspector" role="status" aria-atomic="true">
+          {selected ? (
+            <>
+              <div className="map-inspector__segment">
+                <span>{selected.id}{windyIds.has(selected.id) && ' · Wind alert'}</span>
+                <strong>{selected.label}</strong>
+              </div>
+              <dl className="map-inspector__measurements">
+                <div>
+                  <dt>Average wind</dt>
+                  <dd>{selected.meanWindMps === null ? 'Pending' : `${numberFormat.format(selected.meanWindMps)} m/s`}</dd>
+                </div>
+                <div>
+                  <dt>Walk</dt>
+                  <dd>{selected.walkSeconds === null ? 'Pending' : `${numberFormat.format(selected.walkSeconds)} sec`}</dd>
+                </div>
+              </dl>
+            </>
+          ) : <p>Select a walk on the map or in a route card. Choose a segment in a card to inspect it.</p>}
+        </div>
+      )}
       <MapContainer
         className="wind-shelter-map__canvas"
         center={defaultCenter}
@@ -103,13 +139,29 @@ export function RouteMap({
           attribution={'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}
         />
         <FitScenario scenario={scenario} resetCount={resetCount} />
-        {routeLayers.map(({ route, segments, color, dashArray }) => (
-          <Polyline key={route.id} positions={segments.map(segment => segment.path)}
-            pathOptions={{ color, dashArray, weight: route.id === selectedRouteId ? 8 : 4 }}
-            eventHandlers={{ click: () => onSelectRoute(route.id) }}>
-            <Tooltip sticky>{route.label}</Tooltip>
-          </Polyline>
-        ))}
+        <RevealSegment segment={selected} />
+        {routeLayers.filter((layer) => layer.segments.length > 0).map(({ route, segments: routeSegments, color, dashArray }) => {
+          const paths = routeSegments.map(({ path }) => path);
+          return (
+            <Fragment key={route.id}>
+              <Polyline
+                positions={paths}
+                className="wind-shelter-map__route"
+                interactive={false}
+                pathOptions={{ color, dashArray, weight: route.id === selectedRouteId ? 8 : 4 }}
+              />
+              <Polyline
+                positions={paths}
+                className="wind-shelter-map__route-hit"
+                pathOptions={{ weight: 20, opacity: 0 }}
+                bubblingMouseEvents={false}
+                eventHandlers={{ click: () => onSelectRoute(route.id) }}
+              >
+                <Tooltip sticky>{route.label}</Tooltip>
+              </Polyline>
+            </Fragment>
+          );
+        })}
         {[...endpoints].map(([key, { position, label }]) => (
           <CircleMarker
             key={key}
@@ -121,14 +173,28 @@ export function RouteMap({
             <Tooltip direction="top" offset={[0, -5]} permanent>{label}</Tooltip>
           </CircleMarker>
         ))}
+        <Pane name="wind-shelter-selection" style={{ zIndex: 390, pointerEvents: 'none' }}>
+          {selected && (
+            <>
+              <Polyline
+                positions={selected.path}
+                interactive={false}
+                className="wind-shelter-map__selection"
+                pathOptions={{ color: '#172b3a', weight: 15, opacity: 1 }}
+              />
+              <Polyline
+                positions={selected.path}
+                interactive={false}
+                pathOptions={{ color: '#fff', weight: 10, opacity: 1 }}
+              />
+            </>
+          )}
+        </Pane>
         <Pane name="wind-shelter-warnings" style={{ zIndex: 420, pointerEvents: 'none' }}>
           {windySegments.map(({ id, path }) => (
-            <Polyline
-              key={id}
-              positions={path}
-              interactive={false}
+            <Polyline key={id} positions={path} interactive={false}
               className="wind-shelter-map__warning"
-              pathOptions={{ color: warningColor, weight: 8, opacity: 1 }}
+              pathOptions={{ color: warningColor, weight: 9, opacity: 1, dashArray: '2 5' }}
             />
           ))}
         </Pane>
@@ -156,7 +222,7 @@ export function RouteMap({
               <span
                 className="wind-shelter-map__line"
                 aria-hidden="true"
-                style={{ borderTop: `5px solid ${warningColor}` }}
+                  style={{ borderTop: `5px dotted ${warningColor}` }}
               />
               Wind alert
             </li>
