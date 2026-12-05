@@ -1,11 +1,42 @@
-﻿.wind-shelter-map {
+.wind-shelter-map {
   min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid #cbd9d9;
+  border-radius: 1rem;
+  background: white;
 }
+
+.wind-shelter-map__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.wind-shelter-map__header h2 { margin: 0; font-size: 1.15rem; }
+.wind-shelter-map__header p { margin: 0.25rem 0 0; font-size: 0.82rem; color: #425c65; }
+
+.wind-shelter-map__header button {
+  min-height: 2.75rem;
+  border: 1px solid #b4c6c7;
+  border-radius: 0.6rem;
+  padding: 0.35rem 0.75rem;
+  background: #f1f6f6;
+  color: #163e43;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.wind-shelter-map__header button:disabled { opacity: 0.55; cursor: default; }
+.wind-shelter-map__segment { cursor: pointer; }
+.wind-shelter-map__segment:hover { stroke-opacity: 0.75; }
 
 .wind-shelter-map__canvas {
   width: 100%;
-  height: clamp(16rem, 48vh, 30rem);
-  border-radius: 0.5rem;
+  height: clamp(21rem, 65vh, 40rem);
+  border-radius: 0.7rem;
   background: #e9eef1;
   isolation: isolate;
 }
@@ -28,4 +59,8 @@
 
 .wind-shelter-map__line {
   width: 1.375rem;
+}
+
+@media (max-width: 53rem) {
+  .wind-shelter-map__canvas { height: clamp(15rem, 40vh, 27rem); }
 }

@@ -1,4 +1,4 @@
-﻿import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { latLngBounds } from 'leaflet';
 import {
   CircleMarker,
@@ -27,7 +27,7 @@ const defaultCenter: [number, number] = [40.6924, -73.9875];
 const warningColor = '#d45500';
 const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
 
-function FitScenario({ scenario }: { scenario: Scenario }) {
+function FitScenario({ scenario, resetCount }: { scenario: Scenario; resetCount: number }) {
   const map = useMap();
   const bounds = latLngBounds(
     scenario.routes.flatMap(({ segments }) =>
@@ -51,7 +51,7 @@ function FitScenario({ scenario }: { scenario: Scenario }) {
       maxZoom: 17,
       animate: false,
     });
-  }, [map, scenario.source, scenario.label, south, west, north, east]);
+  }, [map, scenario.source, scenario.label, south, west, north, east, resetCount]);
 
   return null;
 }
@@ -63,6 +63,7 @@ export function RouteMap({
   selectedSegmentId,
   onSelectSegment,
 }: RouteMapProps) {
+  const [resetCount, setResetCount] = useState(0);
   const routeLayers = scenario.routes.map((route, index) => ({
     route,
     segments: route.segments.filter(({ path }) => path.length >= 2),
@@ -81,12 +82,21 @@ export function RouteMap({
     const start = first && first.length >= 2 ? first[0] : undefined;
     const finish = last && last.length >= 2 ? last[last.length - 1] : undefined;
 
-    if (start) endpoints.set(`start,${start.join(',')}`, { position: start, label: '起点' });
-    if (finish) endpoints.set(`finish,${finish.join(',')}`, { position: finish, label: '终点' });
+    if (start) endpoints.set(`start,${start.join(',')}`, { position: start, label: 'Start' });
+    if (finish) endpoints.set(`finish,${finish.join(',')}`, { position: finish, label: 'Subway' });
   }
 
   return (
-    <section className="wind-shelter-map" aria-label="步行路线与路段风速">
+    <section className="wind-shelter-map" aria-label="Walking routes and segment wind">
+      <header className="wind-shelter-map__header">
+        <div>
+          <h2>Route map</h2>
+          <p>Choose a segment on the map or in a route card.</p>
+        </div>
+        <button type="button" disabled={segments.length === 0} onClick={() => setResetCount((count) => count + 1)}>
+          Fit routes
+        </button>
+      </header>
       <MapContainer
         className="wind-shelter-map__canvas"
         center={defaultCenter}
@@ -97,7 +107,7 @@ export function RouteMap({
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution={'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}
         />
-        <FitScenario scenario={scenario} />
+        <FitScenario scenario={scenario} resetCount={resetCount} />
         {routeLayers.flatMap(({ route, segments: routeSegments, color, dashArray }) =>
           routeSegments.map((segment) => (
             <Polyline
@@ -113,17 +123,18 @@ export function RouteMap({
               bubblingMouseEvents={false}
               eventHandlers={{ click: () => onSelectSegment(segment.id) }}
             >
+              <Tooltip sticky>{segment.label}</Tooltip>
               <Popup autoPan={false}>
                 <strong>{segment.label}</strong>
                 <div>
-                  代表平均风速：{segment.meanWindMps === null
-                    ? '未测量'
+                  Average wind: {segment.meanWindMps === null
+                    ? 'Pending'
                     : `${numberFormat.format(segment.meanWindMps)} m/s`}
                 </div>
                 <div>
-                  步行用时：{segment.walkSeconds === null
-                    ? '未记录'
-                    : `${numberFormat.format(segment.walkSeconds)} 秒`}
+                  Walking time: {segment.walkSeconds === null
+                    ? 'Pending'
+                    : `${numberFormat.format(segment.walkSeconds)} sec`}
                 </div>
               </Popup>
             </Polyline>
@@ -170,9 +181,9 @@ export function RouteMap({
         </Pane>
       </MapContainer>
 
-      {segments.length === 0 && <p role="status">此场景暂无可绘制的路段。</p>}
+      {segments.length === 0 && <p role="status">No mapped segments in this scenario.</p>}
       {segments.length > 0 && (
-        <ul className="wind-shelter-map__legend" aria-label="地图图例">
+        <ul className="wind-shelter-map__legend" aria-label="Map legend">
           {routeLayers.filter((layer) => layer.segments.length > 0).map(({ route, color, dashArray }) => (
             <li key={route.id}>
               <span
@@ -184,7 +195,7 @@ export function RouteMap({
                   borderTopWidth: route.id === recommendedRouteId ? 5 : 3,
                 }}
               />
-              {route.label}{route.id === recommendedRouteId && '（推荐）'}
+              {route.label}{route.id === recommendedRouteId && ' (recommended)'}
             </li>
           ))}
           {windySegments.length > 0 && (
@@ -194,7 +205,7 @@ export function RouteMap({
                 aria-hidden="true"
                 style={{ borderTop: `5px solid ${warningColor}` }}
               />
-              路段风速提醒
+              Wind alert
             </li>
           )}
         </ul>
