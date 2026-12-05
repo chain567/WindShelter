@@ -22,9 +22,9 @@ type RouteMapProps = {
   onSelectSegment: (id: string) => void;
 };
 
-const routeColors = ['#185ba4', '#6943a5'];
+const routeColors = ['var(--route-a)', 'var(--route-b)'];
 const defaultCenter: [number, number] = [40.6924, -73.9875];
-const warningColor = '#d45500';
+const warningColor = 'var(--wind-alert)';
 const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
 
 function FitScenario({ scenario, resetCount }: { scenario: Scenario; resetCount: number }) {
@@ -90,11 +90,11 @@ export function RouteMap({
     <section className="wind-shelter-map" aria-label="Walking routes and segment wind">
       <header className="wind-shelter-map__header">
         <div>
-          <h2>Route map</h2>
-          <p>Choose a segment on the map or in a route card.</p>
+          <h2>Downtown Brooklyn</h2>
+          <p>370 Jay Street → Jay St–MetroTech</p>
         </div>
         <button type="button" disabled={segments.length === 0} onClick={() => setResetCount((count) => count + 1)}>
-          Fit routes
+          Recenter
         </button>
       </header>
       <MapContainer
@@ -123,9 +123,8 @@ export function RouteMap({
               bubblingMouseEvents={false}
               eventHandlers={{ click: () => onSelectSegment(segment.id) }}
             >
-              <Tooltip sticky>{segment.label}</Tooltip>
-              <Popup autoPan={false}>
-                <strong>{segment.label}</strong>
+              <Popup autoPanPadding={[18, 18]} maxWidth={255}>
+                <strong>{segment.id} · {segment.label}</strong>
                 <div>
                   Average wind: {segment.meanWindMps === null
                     ? 'Pending'

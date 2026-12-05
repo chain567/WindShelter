@@ -11,7 +11,7 @@ function measurement(value: number | null, unit: string) {
 }
 
 export default function App() {
-  const [budget, setBudget] = useState(41);
+  const [budget, setBudget] = useState(30);
   const [source, setSource] = useState<Scenario['source']>('demo');
   const [selectedSegmentId, setSelectedSegmentId] = useState<string | null>(null);
   const scenario = source === 'demo' ? demoScenario : fieldScenario;
@@ -21,13 +21,25 @@ export default function App() {
   const extraSeconds = (recommended?.totalSeconds ?? 0) - (fastest?.totalSeconds ?? 0);
   const recommendedRoute = scenario.routes.find((route) => route.id === recommendedId);
   const windyIds = recommended?.windySegmentIds ?? [];
+  const bestWithinLimit = rankRoutes(scenario, 120).recommendedId;
+  const quieterRoute = bestWithinLimit !== fastestId
+    ? summaries.find((route) => route.routeId === bestWithinLimit)
+    : undefined;
+  const quieterBudget = quieterRoute?.totalSeconds != null && fastest?.totalSeconds != null
+    ? Math.ceil(quieterRoute.totalSeconds - fastest.totalSeconds) : null;
+
+  function setDetour(nextBudget: number) {
+    if (rankRoutes(scenario, nextBudget).recommendedId !== recommendedId) setSelectedSegmentId(null);
+    setBudget(nextBudget);
+  }
 
   return (
     <main className="wind-shelter">
       <header className="project-header">
         <div>
+          <p className="project-context">NYU Tandon · Sustainability Hackday</p>
           <h1>WindShelter</h1>
-          <p>370 Jay Street to Jay St–MetroTech</p>
+          <p className="project-description">Compare the wind and walking time on two routes from 370 Jay Street to the subway.</p>
         </div>
         <div className="scenario-switch" role="group" aria-label="Data source">
           {(['demo', 'field'] as const).map((option) => (
@@ -50,8 +62,8 @@ export default function App() {
       <div className="route-workspace">
         <div className="route-controls">
           <div className="budget-control">
-            <label htmlFor="route-budget">Extra walking time</label>
-            <output htmlFor="route-budget">{budget} sec</output>
+            <label htmlFor="route-budget">How much longer can you walk?</label>
+            <output htmlFor="route-budget">{budget} <small>sec</small></output>
             <input
               id="route-budget"
               type="range"
@@ -60,31 +72,41 @@ export default function App() {
               step={1}
               value={budget}
               aria-valuetext={`${budget} seconds`}
-              onChange={(event) => {
-                const nextBudget = event.currentTarget.valueAsNumber;
-                if (rankRoutes(scenario, nextBudget).recommendedId !== recommendedId) {
-                  setSelectedSegmentId(null);
-                }
-                setBudget(nextBudget);
-              }}
+              onChange={(event) => setDetour(event.currentTarget.valueAsNumber)}
             />
-            <div className="budget-scale" aria-hidden="true"><span>0 sec</span><span>120 sec</span></div>
+            <div className="budget-scale" aria-hidden="true"><span>No detour</span><span>2 min extra</span></div>
+            {quieterBudget !== null && (
+              <button className="try-detour" type="button" onClick={() => setDetour(budget < quieterBudget ? quieterBudget : 0)}>
+                {budget < quieterBudget ? `Try the lower-wind route · +${quieterBudget} sec` : 'Show the fastest walk'}
+              </button>
+            )}
           </div>
 
-          <p className="route-decision" role="status">
+          <p className="route-decision" data-pending={!recommended} role="status">
             {recommendedRoute && recommended
-              ? <><strong>{recommendedRoute.label} recommended</strong>
-                <span>{measurement(recommended.averageWindMps, 'm/s')} average wind · {extraSeconds === 0 ? 'fastest route' : `+${extraSeconds} sec vs. fastest`}</span></>
+              ? <><small>Recommended walk</small>
+                <strong>{recommendedRoute.label}</strong>
+                <span>{measurement(recommended.averageWindMps, 'm/s')} estimated average · {extraSeconds === 0 ? 'fastest route' : `+${extraSeconds} sec to walk`}</span></>
               : <><strong>Field measurements pending</strong>
-                <span>Both routes need walking times and segment wind readings for a recommendation.</span></>}
+                <span>Both routes need walking times and wind readings.</span></>}
           </p>
-
+        </div>
+        <RouteMap
+          key={source}
+          scenario={scenario}
+          recommendedRouteId={recommendedId}
+          windySegmentIds={windyIds}
+          selectedSegmentId={selectedSegmentId}
+          onSelectSegment={setSelectedSegmentId}
+        />
+        <section className="route-comparison" aria-labelledby="compare-heading">
+          <h2 id="compare-heading">Compare routes</h2>
           <div className="route-cards">
             {scenario.routes.map((route) => {
               const summary = summaries.find((candidate) => candidate.routeId === route.id);
               return (
-                <section key={route.id} className="route-card" data-recommended={route.id === recommendedId} aria-label={route.label}>
-                  <h2>{route.label}</h2>
+                <section key={route.id} className="route-card" data-route={route.id} data-recommended={route.id === recommendedId} aria-label={route.label}>
+                  <h3><span className="route-id">{route.id}</span>{route.label}</h3>
                   <dl className="route-totals">
                     <div><dt>Walk</dt><dd>{measurement(summary?.totalSeconds ?? null, 'sec')}</dd></div>
                     <div><dt>Average wind</dt><dd>{measurement(summary?.averageWindMps ?? null, 'm/s')}</dd></div>
@@ -99,7 +121,7 @@ export default function App() {
                           onClick={() => setSelectedSegmentId(selectedSegmentId === segment.id ? null : segment.id)}
                         >
                           <span>
-                            <strong>{segment.label}</strong>
+                            <strong><span className="segment-id">{segment.id}</span>{segment.label}</strong>
                             {windyIds.includes(segment.id) && <small>Wind alert</small>}
                           </span>
                           <span>{measurement(segment.meanWindMps, 'm/s')} · {measurement(segment.walkSeconds, 'sec')}</span>
@@ -111,15 +133,14 @@ export default function App() {
               );
             })}
           </div>
-        </div>
-        <RouteMap
-          scenario={scenario}
-          recommendedRouteId={recommendedId}
-          windySegmentIds={windyIds}
-          selectedSegmentId={selectedSegmentId}
-          onSelectSegment={setSelectedSegmentId}
-        />
+        </section>
       </div>
+      <footer className="project-footer">
+        <p>{source === 'demo'
+          ? 'Demo wind speeds and walking times are simulated. The routes follow mapped pedestrian paths.'
+          : 'Mapped routes are available. Street measurements have yet to be entered.'}</p>
+        <a href="https://github.com/chain567/WindShelter/blob/main/docs/field-notes.md">How we collect the data</a>
+      </footer>
     </main>
   );
 }
