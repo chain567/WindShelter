@@ -12,6 +12,7 @@ import {
 } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { Scenario } from '../segments/types';
+import { pathLengthMeters } from '../segments/pathLength';
 import './RouteMap.css';
 
 type RouteMapProps = {
@@ -23,7 +24,7 @@ type RouteMapProps = {
 };
 
 const routeColors = ['var(--route-a)', 'var(--route-b)'];
-const defaultCenter: [number, number] = [40.6924, -73.9875];
+const defaultCenter: [number, number] = [40.6958, -73.9905];
 const warningColor = 'var(--wind-alert)';
 const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
 
@@ -47,7 +48,7 @@ function FitScenario({ scenario, resetCount }: { scenario: Scenario; resetCount:
     }
 
     map.fitBounds([[south, west], [north, east]], {
-      padding: [34, 34],
+      padding: [34, 42],
       maxZoom: 17,
       animate: false,
     });
@@ -74,7 +75,7 @@ export function RouteMap({
   const windyIds = new Set(windySegmentIds);
   const windySegments = segments.filter(({ id }) => windyIds.has(id));
   const selected = segments.find(({ id }) => id === selectedSegmentId);
-  const endpoints = new Map<string, { position: [number, number]; label: string }>();
+  const endpoints = new Map<string, { position: [number, number]; label: string; direction: 'right' | 'left' }>();
 
   for (const layer of routeLayers) {
     const first = layer.route.segments[0]?.path;
@@ -82,16 +83,16 @@ export function RouteMap({
     const start = first && first.length >= 2 ? first[0] : undefined;
     const finish = last && last.length >= 2 ? last[last.length - 1] : undefined;
 
-    if (start) endpoints.set(`start,${start.join(',')}`, { position: start, label: 'Start' });
-    if (finish) endpoints.set(`finish,${finish.join(',')}`, { position: finish, label: 'Subway' });
+    if (start) endpoints.set(`start,${start.join(',')}`, { position: start, label: 'Clark Hall', direction: 'right' });
+    if (finish) endpoints.set(`finish,${finish.join(',')}`, { position: finish, label: '6 MetroTech', direction: 'left' });
   }
 
   return (
     <section className="wind-shelter-map" aria-label="Walking routes and segment wind">
       <header className="wind-shelter-map__header">
         <div>
-          <h2>Downtown Brooklyn</h2>
-          <p>370 Jay Street → Jay St–MetroTech</p>
+          <h2>Clark Hall to 6 MetroTech</h2>
+          <p>Brooklyn Heights → Downtown Brooklyn</p>
         </div>
         <button type="button" disabled={segments.length === 0} onClick={() => setResetCount((count) => count + 1)}>
           Recenter
@@ -101,6 +102,7 @@ export function RouteMap({
         className="wind-shelter-map__canvas"
         center={defaultCenter}
         zoom={15}
+        zoomSnap={0.25}
         scrollWheelZoom={false}
       >
         <TileLayer
@@ -130,6 +132,7 @@ export function RouteMap({
               >
                 <Popup autoPanPadding={[18, 18]} maxWidth={255}>
                   <strong>{segment.id} · {segment.label}</strong>
+                  <div>Mapped distance: {Math.round(pathLengthMeters(segment.path))} m</div>
                   <div>
                     Average wind: {segment.meanWindMps === null
                       ? 'Pending'
@@ -145,7 +148,7 @@ export function RouteMap({
             </Fragment>
           )),
         )}
-        {[...endpoints].map(([key, { position, label }]) => (
+        {[...endpoints].map(([key, { position, label, direction }]) => (
           <CircleMarker
             key={key}
             center={position}
@@ -153,7 +156,7 @@ export function RouteMap({
             interactive={false}
             pathOptions={{ color: '#172b3a', fillColor: '#fff', fillOpacity: 1, weight: 2 }}
           >
-            <Tooltip direction="top" offset={[0, -5]} permanent>{label}</Tooltip>
+            <Tooltip direction={direction} offset={[direction === 'right' ? 6 : -6, 0]} permanent>{label}</Tooltip>
           </CircleMarker>
         ))}
         <Pane name="wind-shelter-selection" style={{ zIndex: 390, pointerEvents: 'none' }}>
@@ -210,7 +213,7 @@ export function RouteMap({
                 aria-hidden="true"
                 style={{ borderTop: `5px solid ${warningColor}` }}
               />
-              Wind alert
+              {scenario.source === 'demo' ? 'Simulated wind alert' : 'Wind alert'}
             </li>
           )}
         </ul>
