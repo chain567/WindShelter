@@ -46,14 +46,10 @@
 
 .wind-shelter[data-mobile-view] .route-workspace {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: none;
-  grid-template-areas: "decision" "picker" "map";
   gap: 0.6rem;
 }
-.wind-shelter[data-mobile-view="compare-routes"] .route-workspace { grid-template-areas: "decision" "cards"; }
+.wind-shelter[data-mobile-view="route-map"] .route-workspace { grid-template-areas: "picker" "map"; }
 .wind-shelter[data-mobile-view] .route-cards { grid-template-columns: minmax(0, 1fr); }
-.wind-shelter[data-mobile-view] .route-decision { min-height: auto; padding: 0.68rem 0.8rem; }
-.wind-shelter[data-mobile-view] .route-decision strong { font-size: 1.2rem; }
 .wind-shelter[data-mobile-view] .route-insights { margin-top: 0.25rem; }
 .wind-shelter[data-mobile-view] .route-insights .insights-header > a { display: none; }
 .wind-shelter[data-mobile-view] :is(button, .insights-nav a) { touch-action: manipulation; }
@@ -104,12 +100,11 @@
 
 .wind-shelter[data-current-view="route-map"]:not([data-mobile-view]) .route-workspace {
   grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
-  grid-template-areas: "map decision" "map picker";
-  grid-template-rows: auto 1fr;
+  grid-template-areas: "map picker";
 }
-.wind-shelter[data-current-view="compare-routes"]:not([data-mobile-view]) .route-workspace {
+.wind-shelter[data-current-view="compare-routes"] .route-workspace {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "decision" "cards";
+  grid-template-areas: "cards";
 }
 .wind-shelter[data-current-view="compare-routes"]:not([data-mobile-view]) .route-cards {
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -75,7 +75,7 @@ export default function App() {
     <main className="wind-shelter" data-current-view={view} data-mobile-view={mobile ? view : undefined} {...swipe}>
       <header className="project-header">
         <div>
-          <h1>WindShelter</h1>
+          <h1>wind &amp; seek</h1>
           <p>{places[origin].name} <span aria-hidden="true">→</span><span className="sr-only"> to </span> {places[destination].name}</p>
         </div>
         <div className="scenario-switch" role="group" aria-label="Data source">
@@ -96,7 +96,7 @@ export default function App() {
           ))}
         </div>
       </header>
-      <nav className="insights-nav" aria-label="WindShelter views">
+      <nav className="insights-nav" aria-label="wind &amp; seek views">
         {views.map(({ id, label }) => (
           <a
             href={`#${id}`}
@@ -116,20 +116,8 @@ export default function App() {
       {view === 'plan-walk' && <TripPlanner direction={direction} onPlan={planTrip} />}
       {(view === 'route-map' || view === 'compare-routes') && (
         <div className="route-workspace">
-          <div className="route-decision" role="status">
-            {selected ? (
-              <>
-                <span className="route-decision__label">Selected walk</span>
-                <strong>{selected.route.label}</strong>
-                <span>
-                  {selected.summary.totalSeconds === null ? 'Walk time pending' : walkingTime(selected.summary.totalSeconds)}
-                  {' · '}{routeDistance(selected.meters)}{' · '}
-                  {selected.summary.averageWindMps === null
-                    ? 'Wind measurements pending'
-                    : `${measurement(selected.summary.averageWindMps, 'm/s')} average`}
-                </span>
-              </>
-            ) : <strong>No routes available</strong>}
+          <div className="sr-only" role="status">
+            {selected ? `Selected walk: ${selected.route.label}` : 'No routes available'}
           </div>
           {view === 'route-map' && routes.length > 1 && (
             <div className="mobile-walk-picker" role="group" aria-label="Select a walk">
