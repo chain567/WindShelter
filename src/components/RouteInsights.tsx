@@ -51,11 +51,11 @@ export function RouteInsights({ routes, fieldRoutes, source, selectedSegmentId, 
   const windTicks = Array.from({ length: 5 }, (_, index) => index * windLimit / 4);
 
   return (
-    <section className="route-insights" id="route-insights" aria-labelledby="insights-title">
+    <section className="route-insights" id="route-insights" tabIndex={-1} aria-labelledby="insights-title">
       <header className="insights-header">
         <div>
           <h2 id="insights-title">Route Insights</h2>
-          <p>{source === 'demo' ? 'Simulated walking times and wind readings' : 'Field survey observations'}</p>
+          <p>{source === 'demo' ? 'Distance-based walking estimates and simulated wind speeds' : 'Field survey observations'}</p>
         </div>
         <a href="#route-map">Back to map ↑</a>
       </header>

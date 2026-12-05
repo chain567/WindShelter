@@ -15,6 +15,7 @@ export type RouteSummary = {
   routeId: string
   totalSeconds: number | null
   averageWindMps: number | null
+  peakWindSegment: Segment | null
   windySegmentIds: string[]
 }
 

@@ -52,6 +52,22 @@
 .map-inspector__segment strong { font-size: 0.95rem; }
 .map-inspector__measurements { display: flex; flex-wrap: wrap; gap: 0.45rem 0.85rem; margin: 0; }
 .map-inspector__measurements dd { margin: 0.12rem 0 0; font-variant-numeric: tabular-nums; font-weight: 700; }
+.map-quick-alerts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.map-quick-alerts button {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.55rem;
+  min-height: 44px;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid #e6c5ad;
+  border-radius: 0.4rem;
+  color: #7d300b;
+  background: #fbefe4;
+  font-size: 0.83rem;
+  cursor: pointer;
+}
+.map-quick-alerts button:hover { background: #f6e2d1; }
 
 .wind-shelter-map__canvas {
   width: 100%;
