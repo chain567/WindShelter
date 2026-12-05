@@ -16,7 +16,7 @@ import './RouteMap.css';
 
 type RouteMapProps = {
   scenario: Scenario;
-  recommendedRouteId: string | null;
+  selectedRouteId: string | null;
   windySegmentIds: string[];
   selectedSegmentId: string | null;
   onSelectSegment: (id: string) => void;
@@ -58,7 +58,7 @@ function FitScenario({ scenario, resetCount }: { scenario: Scenario; resetCount:
 
 export function RouteMap({
   scenario,
-  recommendedRouteId,
+  selectedRouteId,
   windySegmentIds,
   selectedSegmentId,
   onSelectSegment,
@@ -117,7 +117,7 @@ export function RouteMap({
               pathOptions={{
                 color,
                 dashArray,
-                weight: route.id === recommendedRouteId ? 7 : 4,
+                weight: route.id === selectedRouteId ? 7 : 4,
                 opacity: 1,
               }}
               bubblingMouseEvents={false}
@@ -192,10 +192,10 @@ export function RouteMap({
                 style={{
                   borderColor: color,
                   borderTopStyle: dashArray ? 'dashed' : 'solid',
-                  borderTopWidth: route.id === recommendedRouteId ? 5 : 3,
+                  borderTopWidth: route.id === selectedRouteId ? 5 : 3,
                 }}
               />
-              {route.label}{route.id === recommendedRouteId && ' (recommended)'}
+              {route.label}{route.id === selectedRouteId && ' (recommended)'}
             </li>
           ))}
           {windySegments.length > 0 && (

@@ -1,5 +1,7 @@
 # WindShelter · segment-based route comparison
 
+The live interface now uses direct route selection and displays each selected route’s wind level and estimated walking time. The budget-driven flow below documents the earlier prototype.
+
 A walker chooses how many extra seconds they can spend walking from 370 Jay Street to the same subway entrance. Among routes inside that budget, WindShelter recommends the lowest estimated time-weighted average wind and points out windy stretches along the way.
 
 ## Run the ranking checks
