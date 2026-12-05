@@ -75,7 +75,7 @@ export default function App() {
     <main className="wind-shelter" data-current-view={view} data-mobile-view={mobile ? view : undefined} {...swipe}>
       <header className="project-header">
         <div>
-          <h1>wind &amp; seek</h1>
+          <h1>Wind &amp; Seek</h1>
           <p>{places[origin].name} <span aria-hidden="true">→</span><span className="sr-only"> to </span> {places[destination].name}</p>
         </div>
         <div className="scenario-switch" role="group" aria-label="Data source">
@@ -96,7 +96,7 @@ export default function App() {
           ))}
         </div>
       </header>
-      <nav className="insights-nav" aria-label="wind &amp; seek views">
+      <nav className="insights-nav" aria-label="Wind &amp; Seek views">
         {views.map(({ id, label }) => (
           <a
             href={`#${id}`}
@@ -218,6 +218,7 @@ export default function App() {
           routes={routes}
           fieldRoutes={trips[direction].field.routes}
           source={source}
+          selectedRouteId={selectedId}
           selectedSegmentId={selectedSegmentId}
           onLocateSegment={locateSegment}
         />

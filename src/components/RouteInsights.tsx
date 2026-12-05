@@ -8,6 +8,7 @@ type RouteInsightsProps = {
   routes: RouteComparison[];
   fieldRoutes: Route[];
   source: 'demo' | 'field';
+  selectedRouteId: string | null;
   selectedSegmentId: string | null;
   onLocateSegment: (routeId: string, segmentId: string) => void;
 };
@@ -28,7 +29,7 @@ function timeline(route: Route) {
   return intervals;
 }
 
-export function RouteInsights({ routes, fieldRoutes, source, selectedSegmentId, onLocateSegment }: RouteInsightsProps) {
+export function RouteInsights({ routes, fieldRoutes, source, selectedRouteId, selectedSegmentId, onLocateSegment }: RouteInsightsProps) {
   const comparable = routes.flatMap(({ route, summary: { totalSeconds, averageWindMps } }) =>
     totalSeconds !== null && averageWindMps !== null ? [{ route, totalSeconds, averageWindMps }] : [],
   );
@@ -75,7 +76,7 @@ export function RouteInsights({ routes, fieldRoutes, source, selectedSegmentId, 
           {routes.map(({ route, summary }) => {
             const alerts = route.segments.filter(({ id }) => summary.windySegmentIds.includes(id));
             return (
-              <article className="insights-comparison" key={route.id} data-route={route.id}>
+              <article className="insights-comparison" key={route.id} data-selected={route.id === selectedRouteId}>
                 <h4>{route.id} · {route.label}</h4>
                 <dl>
                   <div><dt>Walking time</dt><dd>{summary.totalSeconds === null ? 'Pending' : `${format.format(summary.totalSeconds)} sec`}</dd></div>
@@ -99,7 +100,7 @@ export function RouteInsights({ routes, fieldRoutes, source, selectedSegmentId, 
         {profiles.length === 0 && <p>No routes available.</p>}
         <div className="insights-profiles">
           {profiles.map(({ route, intervals, windyIds }) => (
-            <article key={route.id} className="wind-profile" data-route={route.id}>
+            <article key={route.id} className="wind-profile" data-selected={route.id === selectedRouteId}>
               <h4>{route.id} · {route.label}</h4>
               {intervals.length === 0 ? (
                 <p className="profile-empty">Walking times are pending. The wind profile will appear once segment timings are recorded.</p>
@@ -188,7 +189,7 @@ export function RouteInsights({ routes, fieldRoutes, source, selectedSegmentId, 
             const count = route.segments.length;
             const complete = count - pending.length;
             return (
-              <article className="insights-comparison" key={route.id} data-route={route.id}>
+              <article className="insights-comparison" key={route.id} data-selected={route.id === selectedRouteId}>
                 <h4>{route.id} · {route.label}</h4>
                 {count > 0 ? (
                   <>

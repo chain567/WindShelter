@@ -31,6 +31,7 @@
 .wind-shelter-map__header button:disabled { opacity: 0.55; cursor: default; }
 .wind-shelter-map__header button:not(:disabled):hover { background: #e1eadd; }
 .wind-shelter-map__route-hit { cursor: pointer; }
+.wind-shelter-map__route-hit:focus { outline: none; }
 
 .map-inspector {
   display: flex;

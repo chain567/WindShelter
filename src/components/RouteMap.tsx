@@ -1,5 +1,6 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { latLngBounds } from 'leaflet';
+import type { Polyline as LeafletPolyline } from 'leaflet';
 import {
   CircleMarker,
   MapContainer,
@@ -25,7 +26,6 @@ type RouteMapProps = {
   onInspectSegment: (routeId: string, segmentId: string) => void;
 };
 
-const routeColors = ['var(--route-a, #126854)', 'var(--route-b, #235a90)'];
 const defaultCenter: [number, number] = [40.6958, -73.9905];
 const warningColor = 'var(--warning, #b7480a)';
 const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
@@ -83,12 +83,21 @@ export function RouteMap({
   onInspectSegment,
 }: RouteMapProps) {
   const [resetCount, setResetCount] = useState(0);
-  const routeLayers = scenario.routes.map((route, index) => ({
-    route,
-    segments: route.segments.filter(({ path }) => path.length >= 2),
-    color: routeColors[index % routeColors.length],
-    dashArray: index % 2 === 0 ? undefined : '8 6',
-  }));
+  const selectedLine = useRef<LeafletPolyline | null>(null);
+  useEffect(() => {
+    selectedLine.current?.bringToFront();
+  }, [selectedRouteId, scenario]);
+
+  const routeLayers = scenario.routes.map((route) => {
+    const isSelected = route.id === selectedRouteId;
+    return {
+      route,
+      segments: route.segments.filter(({ path }) => path.length >= 2),
+      isSelected,
+      color: isSelected ? 'var(--route-selected)' : 'var(--route-alternative)',
+      dashArray: isSelected ? undefined : '8 6',
+    };
+  });
   const segments = routeLayers.flatMap((layer) => layer.segments);
   const windyIds = new Set(windySegmentIds);
   const windySegments = segments.filter(({ id }) => windyIds.has(id));
@@ -164,15 +173,16 @@ export function RouteMap({
         />
         <FitScenario scenario={scenario} resetCount={resetCount} />
         <RevealSegment segment={selected} />
-        {routeLayers.filter((layer) => layer.segments.length > 0).map(({ route, segments: routeSegments, color, dashArray }) => {
+        {routeLayers.filter((layer) => layer.segments.length > 0).map(({ route, segments: routeSegments, isSelected, color, dashArray }) => {
           const paths = routeSegments.map(({ path }) => path);
           return (
             <Fragment key={route.id}>
               <Polyline
+                ref={isSelected ? selectedLine : undefined}
                 positions={paths}
                 className="wind-shelter-map__route"
                 interactive={false}
-                pathOptions={{ color, dashArray, weight: route.id === selectedRouteId ? 8 : 4 }}
+                pathOptions={{ color, dashArray, weight: isSelected ? 8 : 4 }}
               />
               <Polyline
                 positions={paths}
@@ -227,7 +237,7 @@ export function RouteMap({
       {segments.length === 0 && <p role="status">No mapped segments in this scenario.</p>}
       {segments.length > 0 && (
         <ul className="wind-shelter-map__legend" aria-label="Map legend">
-          {routeLayers.filter((layer) => layer.segments.length > 0).map(({ route, color, dashArray }) => (
+          {routeLayers.filter((layer) => layer.segments.length > 0).map(({ route, isSelected, color, dashArray }) => (
             <li key={route.id}>
               <span
                 className="wind-shelter-map__line"
@@ -235,10 +245,10 @@ export function RouteMap({
                 style={{
                   borderColor: color,
                   borderTopStyle: dashArray ? 'dashed' : 'solid',
-                  borderTopWidth: route.id === selectedRouteId ? 5 : 3,
+                  borderTopWidth: isSelected ? 5 : 3,
                 }}
               />
-              {route.label}{route.id === selectedRouteId && ' (selected)'}
+              {route.label}{isSelected && ' (selected)'}
             </li>
           ))}
           {windySegments.length > 0 && (
