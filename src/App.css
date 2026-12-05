@@ -75,23 +75,10 @@ button { font: inherit; }
   padding: 1rem;
 }
 
-.route-picker {
-  display: grid;
-  gap: 0.4rem;
-  font-weight: 650;
-}
-
-.route-picker select {
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0.55rem 0.75rem;
-  border: 1px solid #9eb5b5;
-  border-radius: 0.65rem;
-  background: white;
-  color: inherit;
-  font: inherit;
-}
-
+.choose-route { width: 100%; min-height: 2.75rem; text-align: left; cursor: pointer; border: 1px solid #cbd9d9; border-radius: .55rem; padding: .55rem .8rem; color: inherit; background: #f4f7f7; font: inherit; }
+.choose-route[aria-pressed="true"] { color: white; background: #163e43; }
+.route-difference { margin: .2rem 0 .8rem; color: #176157; font-weight: 650; }
+.delay-note { font-size: .85rem; line-height: 1.4; color: #425c65; }
 .route-card[data-selected="true"] { border-color: #258171; box-shadow: inset 0.25rem 0 #258171; }
 .route-card h2 { margin: 0 0 0.65rem; font-size: 1rem; }
 .route-totals { display: flex; flex-wrap: wrap; gap: 0.65rem 1.5rem; margin: 0 0 0.65rem; }

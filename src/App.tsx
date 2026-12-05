@@ -26,12 +26,14 @@ function windLevel(speed: number | null) {
 
 export default function App() {
   const [source, setSource] = useState<Scenario['source']>('demo');
-  const [routeId, setRouteId] = useState(demoScenario.routes[0]?.id ?? '');
+  const [routeId, setRouteId] = useState<string | null>(null);
   const [selectedSegmentId, setSelectedSegmentId] = useState<string | null>(null);
   const scenario = source === 'demo' ? demoScenario : fieldScenario;
-  const route = scenario.routes.find((candidate) => candidate.id === routeId) ?? scenario.routes[0];
-  const summary = route ? summarizeRoute(route) : null;
-  const windyIds = summary?.windySegmentIds ?? [];
+  const routes = scenario.routes.map(route => ({ route, summary: summarizeRoute(route) }))
+    .sort((a, b) => (a.summary.totalSeconds ?? Infinity) - (b.summary.totalSeconds ?? Infinity));
+  const fastestSeconds = routes[0]?.summary.totalSeconds;
+  const selectedId = routes.find(item => item.route.id === routeId)?.route.id ?? routes[0]?.route.id ?? null;
+  const windyIds = routes.flatMap(item => item.summary.windySegmentIds);
 
   function selectSegment(segmentId: string) {
     const owner = scenario.routes.find(({ segments }) => segments.some(({ id }) => id === segmentId));
@@ -66,26 +68,19 @@ export default function App() {
       </header>
       <div className="route-workspace">
         <div className="route-controls">
-          <label className="route-picker">
-            Choose a route
-            <select
-              value={route?.id ?? ''}
-              disabled={!route}
-              onChange={(event) => {
-                setRouteId(event.currentTarget.value);
-                setSelectedSegmentId(null);
-              }}
-            >
-              {!route && <option value="">No routes available</option>}
-              {scenario.routes.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-            </select>
-          </label>
-          {route && summary && (
-            <section className="route-card" data-selected="true" aria-label={route.label}>
-              <h2>{route.label}</h2>
+          {routes.map(({ route, summary }) => (
+            <section key={route.id} className="route-card" data-selected={route.id === selectedId} aria-label={route.label}>
+              <h2><button type="button" className="choose-route" aria-pressed={route.id === selectedId}
+                onClick={() => { setRouteId(route.id); setSelectedSegmentId(null); }}>
+                {route.label}
+              </button></h2>
+              {summary.totalSeconds !== null && fastestSeconds != null && (
+                <p className="route-difference">{summary.totalSeconds === fastestSeconds ? 'Usually fastest' :
+                  `+${summary.totalSeconds - fastestSeconds} sec walking vs. fastest`}</p>
+              )}
               <dl className="route-totals" aria-live="polite">
                 <div>
-                  <dt>Estimated walk</dt>
+                  <dt>Usual walking time</dt>
                   <dd>{walkingTime(summary.totalSeconds)}</dd>
                 </div>
                 <div>
@@ -115,11 +110,12 @@ export default function App() {
                 ))}
               </ul>
             </section>
-          )}
+          ))}
+          <p className="delay-note">Wind-related delay is unknown. Estimating extra walking time requires local wind direction and a walking-speed model.</p>
         </div>
         <RouteMap
           scenario={scenario}
-          selectedRouteId={route?.id ?? null}
+          selectedRouteId={selectedId}
           windySegmentIds={windyIds}
           selectedSegmentId={selectedSegmentId}
           onSelectSegment={selectSegment}
