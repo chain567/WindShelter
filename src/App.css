@@ -16,7 +16,7 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; }
-button, input { font: inherit; }
+button, select { font: inherit; }
 button { color: inherit; }
 a { color: var(--green); text-underline-offset: .18em; }
 
@@ -100,39 +100,32 @@ a { color: var(--green); text-underline-offset: .18em; }
 .route-comparison { grid-area: comparison; min-width: 0; }
 .route-comparison > h2 { margin: 0 0 .55rem; font-size: 1rem; }
 
-.budget-control, .route-card {
+.route-picker, .route-card {
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--paper);
 }
 
-.budget-control {
+.route-picker {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: .3rem .7rem;
-  padding: .85rem 1rem;
+  gap: .4rem;
+  padding: .8rem 1rem;
+  font-size: .86rem;
+  font-weight: 650;
 }
 
-.budget-control label { font-size: .88rem; font-weight: 650; }
-.budget-control output { color: var(--green); font-size: 1.55rem; font-weight: 690; font-variant-numeric: tabular-nums; }
-.budget-control output small { font-size: .75rem; font-weight: 600; }
-.budget-control input { grid-column: 1 / -1; width: 100%; margin: 0; min-height: 1.55rem; accent-color: var(--green); }
-.budget-scale { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); }
-.try-detour {
-  grid-column: 1 / -1;
-  justify-self: start;
-  margin-top: .25rem;
-  padding: .34rem .48rem;
-  border: 1px solid #ceddc8;
-  border-radius: 5px;
-  background: var(--green-wash);
-  color: var(--green);
-  font-size: .74rem;
-  font-weight: 650;
+.route-picker select {
+  min-width: 0;
+  width: 100%;
+  min-height: 2.55rem;
+  border: 1px solid #b9c5b7;
+  border-radius: 6px;
+  padding: .38rem .5rem;
+  color: var(--ink);
+  background: #f6f7ef;
+  font-weight: 570;
   cursor: pointer;
 }
-.try-detour:hover { border-color: var(--green); }
 
 .route-decision {
   display: grid;
@@ -153,7 +146,7 @@ a { color: var(--green); text-underline-offset: .18em; }
 .route-cards { display: grid; gap: .55rem; }
 .route-card { --route-color: var(--route-a); padding: .7rem .8rem; }
 .route-card[data-route="B"] { --route-color: var(--route-b); }
-.route-card[data-recommended="true"] { border-color: var(--route-color); }
+.route-card[data-selected="true"] { border-color: var(--route-color); }
 .route-card h3 { display: flex; align-items: center; gap: .45rem; margin: 0 0 .5rem; font-size: .93rem; }
 .route-id { display: inline-grid; place-items: center; width: 1.42rem; height: 1.42rem; border-radius: 4px; background: var(--route-color); color: #fff; font-size: .75rem; font-weight: 750; }
 .route-totals { display: grid; grid-template-columns: 1fr 1.05fr; gap: .5rem; margin: 0 0 .5rem; }
@@ -185,10 +178,10 @@ a { color: var(--green); text-underline-offset: .18em; }
 .segment-list button:not(:disabled):hover, .segment-list button[aria-pressed="true"] { background: var(--green-wash); }
 .segment-list button:disabled { cursor: default; }
 .segment-list small { color: var(--wind-alert); font-size: .7rem; font-weight: 690; }
-.wind-shelter :is(button, input, a):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.wind-shelter :is(button, select, a):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .segment-list button, .try-detour, .route-card { transition: background-color 130ms ease, border-color 130ms ease; }
+  .segment-list button, .route-card { transition: background-color 130ms ease, border-color 130ms ease; }
 }
 
 .project-footer {

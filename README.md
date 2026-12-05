@@ -1,6 +1,6 @@
 # WindShelter
 
-WindShelter compares two walks from 370 Jay Street to the Jay St–MetroTech subway entrance at Bridge and Willoughby. Set how many extra seconds you can walk. Among routes within that budget, the app recommends the one with the lowest estimated average wind, weighting each segment by the time spent walking it.
+WindShelter compares two walks from 370 Jay Street to the Jay St–MetroTech subway entrance at Bridge and Willoughby. Choose either route to see its estimated walking time and time-weighted average wind level. The map highlights the chosen route and any windy segments.
 
 ## Run locally
 
@@ -17,14 +17,14 @@ Open the local URL printed by Vite, usually <http://localhost:5173>. Use Ctrl+C 
 
 ## Try the demo
 
-The page opens with simulated walking times and wind speeds. Move the slider from 41 to 42 seconds to see the recommendation change.
+The page opens with simulated walking times and wind speeds. Use **Choose a route** or click a route on the map.
 
-| Extra time allowed | Recommended walk | Walk time | Estimated average wind | Windy segment |
-| --- | --- | ---: | ---: | --- |
-| 41 s | A via Willoughby Street | 220 s | 4.00 m/s | None |
-| 42 s | B via MetroTech Commons | 262 s | 2.69 m/s | B2, 30 s at 8 m/s |
+| Route | Estimated walk | Estimated average wind | Windy segment |
+| --- | ---: | --- | --- |
+| Willoughby Street | 3 min 40 sec | Light wind · 4.00 m/s | None |
+| MetroTech Commons | 4 min 22 sec | Light wind · 2.69 m/s | B2, 30 s at 8 m/s |
 
-At 42 seconds, B fits the budget exactly. Select B2 on the map to inspect the stretch that triggers the demo’s 7 m/s alert threshold. The field scenario has mapped geometry and awaits measured times and wind speeds. The current page loads the demo scenario.
+The prototype labels 0 m/s as no wind, values above 0 and below 7 m/s as light wind, and values at or above 7 m/s as strong wind. Select a segment to inspect its estimate. Switch to **Field survey** to see field data, with pending estimates shown for missing measurements.
 
 ## Run the tests
 
@@ -46,7 +46,7 @@ The build type-checks the app and writes the static site to `dist/`. Open the UR
 
 ## Source guide
 
-- [App.tsx](src/App.tsx) connects the walking budget, recommendation, and selected map segment.
+- [App.tsx](src/App.tsx) connects the route selection, wind level, and selected map segment.
 - [Segment scenarios](src/segments/scenarios.ts) define the routes and observations. [Field notes](docs/field-notes.md) record the mapped endpoints and survey procedure.
 - [Route ranking](src/segments/rankRoutes.ts) calculates walking times, average wind speeds, and segment alerts.
 - [RouteMap.tsx](src/components/RouteMap.tsx) draws the routes and shows segment details.

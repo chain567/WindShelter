@@ -2,7 +2,7 @@ import type { Scenario, Route, RouteSummary, RankingResult } from './types'
 
 export const WIND_ALERT_MPS = 7
 
-function summarize(route: Route): RouteSummary {
+export function summarizeRoute(route: Route): RouteSummary {
   let seconds = 0
   let weightedWind = 0
   let completeTime = route.segments.length > 0
@@ -28,7 +28,7 @@ function summarize(route: Route): RouteSummary {
 }
 
 export function rankRoutes(scenario: Scenario, maxExtraSeconds: number): RankingResult {
-  const summaries = scenario.routes.map(summarize)
+  const summaries = scenario.routes.map(summarizeRoute)
   const timed = summaries.filter((r): r is RouteSummary & { totalSeconds: number } =>
     r.totalSeconds !== null
   ).sort((a, b) => a.totalSeconds - b.totalSeconds)
