@@ -32,8 +32,7 @@
 
 .wind-shelter-map__header button:hover:not(:disabled) { background: var(--green-wash); }
 .wind-shelter-map__header button:disabled { opacity: .55; cursor: default; }
-.wind-shelter-map__segment { cursor: pointer; }
-.wind-shelter-map__segment:hover { stroke-opacity: .72; }
+.wind-shelter-map__segment { cursor: pointer; pointer-events: stroke; }
 
 .wind-shelter-map__canvas {
   width: 100%;

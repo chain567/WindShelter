@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { latLngBounds } from 'leaflet';
 import {
   CircleMarker,
@@ -110,33 +110,39 @@ export function RouteMap({
         <FitScenario scenario={scenario} resetCount={resetCount} />
         {routeLayers.flatMap(({ route, segments: routeSegments, color, dashArray }) =>
           routeSegments.map((segment) => (
-            <Polyline
-              key={segment.id}
-              positions={segment.path}
-              className="wind-shelter-map__segment"
-              pathOptions={{
-                color,
-                dashArray,
-                weight: route.id === selectedRouteId ? 7 : 4,
-                opacity: 1,
-              }}
-              bubblingMouseEvents={false}
-              eventHandlers={{ click: () => onSelectSegment(segment.id) }}
-            >
-              <Popup autoPanPadding={[18, 18]} maxWidth={255}>
-                <strong>{segment.id} · {segment.label}</strong>
-                <div>
-                  Average wind: {segment.meanWindMps === null
-                    ? 'Pending'
-                    : `${numberFormat.format(segment.meanWindMps)} m/s`}
-                </div>
-                <div>
-                  Walking time: {segment.walkSeconds === null
-                    ? 'Pending'
-                    : `${numberFormat.format(segment.walkSeconds)} sec`}
-                </div>
-              </Popup>
-            </Polyline>
+            <Fragment key={segment.id}>
+              <Polyline
+                positions={segment.path}
+                interactive={false}
+                pathOptions={{
+                  color,
+                  dashArray,
+                  weight: route.id === selectedRouteId ? 7 : 4,
+                  opacity: 1,
+                }}
+              />
+              <Polyline
+                positions={segment.path}
+                className="wind-shelter-map__segment"
+                pathOptions={{ color, weight: 16, opacity: 0 }}
+                bubblingMouseEvents={false}
+                eventHandlers={{ click: () => onSelectSegment(segment.id) }}
+              >
+                <Popup autoPanPadding={[18, 18]} maxWidth={255}>
+                  <strong>{segment.id} · {segment.label}</strong>
+                  <div>
+                    Average wind: {segment.meanWindMps === null
+                      ? 'Pending'
+                      : `${numberFormat.format(segment.meanWindMps)} m/s`}
+                  </div>
+                  <div>
+                    Walking time: {segment.walkSeconds === null
+                      ? 'Pending'
+                      : `${numberFormat.format(segment.walkSeconds)} sec`}
+                  </div>
+                </Popup>
+              </Polyline>
+            </Fragment>
           )),
         )}
         {[...endpoints].map(([key, { position, label }]) => (
