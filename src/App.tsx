@@ -27,19 +27,12 @@ function windLevel(speed: number | null) {
 export default function App() {
   const [source, setSource] = useState<Scenario['source']>('demo');
   const [routeId, setRouteId] = useState<string | null>(null);
-  const [selectedSegmentId, setSelectedSegmentId] = useState<string | null>(null);
   const scenario = source === 'demo' ? demoScenario : fieldScenario;
   const routes = scenario.routes.map(route => ({ route, summary: summarizeRoute(route) }))
     .sort((a, b) => (a.summary.totalSeconds ?? Infinity) - (b.summary.totalSeconds ?? Infinity));
   const fastestSeconds = routes[0]?.summary.totalSeconds;
   const selectedId = routes.find(item => item.route.id === routeId)?.route.id ?? routes[0]?.route.id ?? null;
   const windyIds = routes.flatMap(item => item.summary.windySegmentIds);
-
-  function selectSegment(segmentId: string) {
-    const owner = scenario.routes.find(({ segments }) => segments.some(({ id }) => id === segmentId));
-    if (owner) setRouteId(owner.id);
-    setSelectedSegmentId(segmentId);
-  }
 
   return (
     <main className="wind-shelter">
@@ -57,7 +50,6 @@ export default function App() {
               onClick={() => {
                 if (source !== option) {
                   setSource(option);
-                  setSelectedSegmentId(null);
                 }
               }}
             >
@@ -71,7 +63,7 @@ export default function App() {
           {routes.map(({ route, summary }) => (
             <section key={route.id} className="route-card" data-selected={route.id === selectedId} aria-label={route.label}>
               <h2><button type="button" className="choose-route" aria-pressed={route.id === selectedId}
-                onClick={() => { setRouteId(route.id); setSelectedSegmentId(null); }}>
+                onClick={() => setRouteId(route.id)}>
                 {route.label}
               </button></h2>
               {summary.totalSeconds !== null && fastestSeconds != null && (
@@ -91,24 +83,10 @@ export default function App() {
                   </dd>
                 </div>
               </dl>
-              <ul className="segment-list">
-                {route.segments.map((segment) => (
-                  <li key={segment.id}>
-                    <button
-                      type="button"
-                      aria-pressed={selectedSegmentId === segment.id}
-                      disabled={segment.path.length < 2}
-                      onClick={() => selectSegment(segment.id)}
-                    >
-                      <span>
-                        <strong>{segment.label}</strong>
-                        {windyIds.includes(segment.id) && <small>Windy segment</small>}
-                      </span>
-                      <span>{measurement(segment.meanWindMps, 'm/s')} · {walkingTime(segment.walkSeconds)}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              {route.segments.filter(segment => summary.windySegmentIds.includes(segment.id)).map(segment => (
+                <p key={segment.id} className="route-warning"><strong>Windy stretch</strong> · {segment.label}
+                  {' · '}{measurement(segment.meanWindMps, 'm/s')} for {walkingTime(segment.walkSeconds)}</p>
+              ))}
             </section>
           ))}
           <p className="delay-note">Wind-related delay is unknown. Estimating extra walking time requires local wind direction and a walking-speed model.</p>
@@ -117,8 +95,7 @@ export default function App() {
           scenario={scenario}
           selectedRouteId={selectedId}
           windySegmentIds={windyIds}
-          selectedSegmentId={selectedSegmentId}
-          onSelectSegment={selectSegment}
+          onSelectRoute={setRouteId}
         />
       </div>
     </main>

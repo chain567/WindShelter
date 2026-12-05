@@ -5,7 +5,6 @@ import {
   MapContainer,
   Pane,
   Polyline,
-  Popup,
   TileLayer,
   Tooltip,
   useMap,
@@ -18,14 +17,12 @@ type RouteMapProps = {
   scenario: Scenario;
   selectedRouteId: string | null;
   windySegmentIds: string[];
-  selectedSegmentId: string | null;
-  onSelectSegment: (id: string) => void;
+  onSelectRoute: (id: string) => void;
 };
 
 const routeColors = ['#185ba4', '#6943a5'];
 const defaultCenter: [number, number] = [40.6924, -73.9875];
 const warningColor = '#d45500';
-const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
 
 function FitScenario({ scenario, resetCount }: { scenario: Scenario; resetCount: number }) {
   const map = useMap();
@@ -60,8 +57,7 @@ export function RouteMap({
   scenario,
   selectedRouteId,
   windySegmentIds,
-  selectedSegmentId,
-  onSelectSegment,
+  onSelectRoute,
 }: RouteMapProps) {
   const [resetCount, setResetCount] = useState(0);
   const routeLayers = scenario.routes.map((route, index) => ({
@@ -73,7 +69,6 @@ export function RouteMap({
   const segments = routeLayers.flatMap((layer) => layer.segments);
   const windyIds = new Set(windySegmentIds);
   const windySegments = segments.filter(({ id }) => windyIds.has(id));
-  const selected = segments.find(({ id }) => id === selectedSegmentId);
   const endpoints = new Map<string, { position: [number, number]; label: string }>();
 
   for (const layer of routeLayers) {
@@ -91,7 +86,7 @@ export function RouteMap({
       <header className="wind-shelter-map__header">
         <div>
           <h2>Route map</h2>
-          <p>Choose a segment on the map or in a route card.</p>
+          <p>Choose a complete walk to the subway.</p>
         </div>
         <button type="button" disabled={segments.length === 0} onClick={() => setResetCount((count) => count + 1)}>
           Fit routes
@@ -108,38 +103,13 @@ export function RouteMap({
           attribution={'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}
         />
         <FitScenario scenario={scenario} resetCount={resetCount} />
-        {routeLayers.flatMap(({ route, segments: routeSegments, color, dashArray }) =>
-          routeSegments.map((segment) => (
-            <Polyline
-              key={segment.id}
-              positions={segment.path}
-              className="wind-shelter-map__segment"
-              pathOptions={{
-                color,
-                dashArray,
-                weight: route.id === selectedRouteId ? 7 : 4,
-                opacity: 1,
-              }}
-              bubblingMouseEvents={false}
-              eventHandlers={{ click: () => onSelectSegment(segment.id) }}
-            >
-              <Tooltip sticky>{segment.label}</Tooltip>
-              <Popup autoPan={false}>
-                <strong>{segment.label}</strong>
-                <div>
-                  Average wind: {segment.meanWindMps === null
-                    ? 'Pending'
-                    : `${numberFormat.format(segment.meanWindMps)} m/s`}
-                </div>
-                <div>
-                  Walking time: {segment.walkSeconds === null
-                    ? 'Pending'
-                    : `${numberFormat.format(segment.walkSeconds)} sec`}
-                </div>
-              </Popup>
-            </Polyline>
-          )),
-        )}
+        {routeLayers.map(({ route, segments, color, dashArray }) => (
+          <Polyline key={route.id} positions={segments.map(segment => segment.path)}
+            pathOptions={{ color, dashArray, weight: route.id === selectedRouteId ? 8 : 4 }}
+            eventHandlers={{ click: () => onSelectRoute(route.id) }}>
+            <Tooltip sticky>{route.label}</Tooltip>
+          </Polyline>
+        ))}
         {[...endpoints].map(([key, { position, label }]) => (
           <CircleMarker
             key={key}
@@ -151,23 +121,6 @@ export function RouteMap({
             <Tooltip direction="top" offset={[0, -5]} permanent>{label}</Tooltip>
           </CircleMarker>
         ))}
-        <Pane name="wind-shelter-selection" style={{ zIndex: 390, pointerEvents: 'none' }}>
-          {selected && (
-            <>
-              <Polyline
-                positions={selected.path}
-                interactive={false}
-                className="wind-shelter-map__selection"
-                pathOptions={{ color: '#172b3a', weight: 15, opacity: 1 }}
-              />
-              <Polyline
-                positions={selected.path}
-                interactive={false}
-                pathOptions={{ color: '#fff', weight: 10, opacity: 1 }}
-              />
-            </>
-          )}
-        </Pane>
         <Pane name="wind-shelter-warnings" style={{ zIndex: 420, pointerEvents: 'none' }}>
           {windySegments.map(({ id, path }) => (
             <Polyline
@@ -195,7 +148,7 @@ export function RouteMap({
                   borderTopWidth: route.id === selectedRouteId ? 5 : 3,
                 }}
               />
-              {route.label}{route.id === selectedRouteId && ' (recommended)'}
+              {route.label}{route.id === selectedRouteId && ' (selected)'}
             </li>
           ))}
           {windySegments.length > 0 && (

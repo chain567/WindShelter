@@ -115,3 +115,7 @@ button { font: inherit; }
 @media (max-width: 53rem) {
   .route-workspace { grid-template-columns: minmax(0, 1fr); grid-template-areas: "controls" "map"; }
 }
+
+.route-card { position: relative; }
+.choose-route::after { content: ''; position: absolute; inset: 0; border-radius: 1rem; }
+.route-warning { color: #853508; background: #fff3e6; padding: .65rem; border-radius: .5rem; margin: .5rem 0 0; }
