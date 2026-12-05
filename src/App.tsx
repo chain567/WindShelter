@@ -131,7 +131,7 @@ export default function App() {
               </>
             ) : selected ? `Selected walk: ${selected.route.label}` : 'No routes available'}
           </div>
-          {view === 'route-map' && routes.length > 1 && (
+          {view === 'route-map' && mobile && routes.length > 1 && (
             <div className="mobile-walk-picker" role="group" aria-label="Select a walk">
               {routes.map(({ route }) => (
                 <button type="button" key={route.id} data-route={route.id} aria-pressed={route.id === selectedId} onClick={() => selectRoute(route.id)}>
@@ -152,77 +152,79 @@ export default function App() {
               onInspectSegment={locateSegment}
             />
           )}
-          {view === 'compare-routes' && (
-            <div className="route-cards" id="compare-routes" tabIndex={-1}>
-              {routes.map(({ route, summary, meters }) => {
-                const isSelected = route.id === selectedId;
-                const wind = summary.averageWindMps;
-                const additionalTime = summary.totalSeconds !== null && fastestSeconds != null
-                  ? summary.totalSeconds - fastestSeconds : null;
-                return (
-                  <section key={route.id} className="route-card" data-route={route.id} data-selected={isSelected} aria-label={route.label}>
-                    <h2>
-                      <button type="button" className="choose-route" aria-pressed={isSelected} onClick={() => selectRoute(route.id)}>
-                        <span className="route-id" aria-hidden="true">{route.id}</span>
-                        <span>{route.label}</span>
-                        {isSelected && <span className="route-card__badge" aria-hidden="true">Selected</span>}
-                      </button>
-                    </h2>
-                    {additionalTime !== null && (
-                      <p className="route-difference">{additionalTime === 0 ? 'Fastest walk' : `+${measurement(additionalTime, 'sec')} vs. fastest walk`}</p>
-                    )}
-                    <dl className="route-totals">
-                      <div><dt>Mapped distance</dt><dd>{routeDistance(meters)}</dd></div>
-                      <div><dt>Walking time</dt><dd>{walkingTime(summary.totalSeconds)}</dd></div>
-                      <div><dt>Average wind</dt><dd>{measurement(wind, 'm/s')}</dd></div>
-                    </dl>
-                    {summary.peakWindSegment && (
-                      <p className="route-difference">
-                        <strong>Peak mean · {summary.peakWindSegment.id}</strong>{' '}
-                        {measurement(summary.peakWindSegment.meanWindMps, 'm/s')} over {routeDistance(pathLengthMeters(summary.peakWindSegment.path))}
-                      </p>
-                    )}
-                    {wind !== null && (
-                      <div className="wind-meter" aria-hidden="true">
-                        <span style={{ width: `${wind / maxWind * 100}%` }} />
-                      </div>
-                    )}
-                    <ul className="segment-list">
-                      {route.segments.map((segment) => {
-                        const windy = summary.windySegmentIds.includes(segment.id);
-                        return (
-                          <li key={segment.id}>
-                            <button
-                              type="button"
-                              aria-pressed={selectedSegmentId === segment.id}
-                              disabled={segment.path.length < 2}
-                              data-wind-alert={windy}
-                              onClick={() => locateSegment(route.id, segment.id)}
-                            >
-                              <span className="segment-list__id">{segment.id}</span>
-                              <span className="segment-list__description">
-                                <strong>{segment.label}</strong>
-                                {windy && <small>Wind alert</small>}
-                              </span>
-                              <span className="segment-list__readings">
-                                <span>{measurement(segment.meanWindMps, 'm/s')}</span>
-                                <span>{walkingTime(segment.walkSeconds)}</span>
-                              </span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </section>
-                );
-              })}
-              <p className="delay-note">
-                {source === 'demo'
-                  ? 'Wind speeds are simulated. Walking times are estimated from mapped distance and exclude signal and wind delays.'
-                  : 'Mapped distances are available. Field walking times and wind readings are pending.'}
-              </p>
-            </div>
-          )}
+          <div
+            className="route-cards"
+            id={view === 'compare-routes' ? 'compare-routes' : undefined}
+            tabIndex={view === 'compare-routes' ? -1 : undefined}
+          >
+            {routes.map(({ route, summary, meters }) => {
+              const isSelected = route.id === selectedId;
+              const wind = summary.averageWindMps;
+              const additionalTime = summary.totalSeconds !== null && fastestSeconds != null
+                ? summary.totalSeconds - fastestSeconds : null;
+              return (
+                <section key={route.id} className="route-card" data-route={route.id} data-selected={isSelected} aria-label={route.label}>
+                  <h2>
+                    <button type="button" className="choose-route" aria-pressed={isSelected} onClick={() => selectRoute(route.id)}>
+                      <span className="route-id" aria-hidden="true">{route.id}</span>
+                      <span>{route.label}</span>
+                      {isSelected && <span className="route-card__badge" aria-hidden="true">Selected</span>}
+                    </button>
+                  </h2>
+                  {additionalTime !== null && (
+                    <p className="route-difference">{additionalTime === 0 ? 'Fastest walk' : `+${measurement(additionalTime, 'sec')} vs. fastest walk`}</p>
+                  )}
+                  <dl className="route-totals">
+                    <div><dt>Mapped distance</dt><dd>{routeDistance(meters)}</dd></div>
+                    <div><dt>Walking time</dt><dd>{walkingTime(summary.totalSeconds)}</dd></div>
+                    <div><dt>Average wind</dt><dd>{measurement(wind, 'm/s')}</dd></div>
+                  </dl>
+                  {summary.peakWindSegment && (
+                    <p className="route-difference">
+                      <strong>Peak mean · {summary.peakWindSegment.id}</strong>{' '}
+                      {measurement(summary.peakWindSegment.meanWindMps, 'm/s')} over {routeDistance(pathLengthMeters(summary.peakWindSegment.path))}
+                    </p>
+                  )}
+                  {wind !== null && (
+                    <div className="wind-meter" aria-hidden="true">
+                      <span style={{ width: `${wind / maxWind * 100}%` }} />
+                    </div>
+                  )}
+                  <ul className="segment-list">
+                    {route.segments.map((segment) => {
+                      const windy = summary.windySegmentIds.includes(segment.id);
+                      return (
+                        <li key={segment.id}>
+                          <button
+                            type="button"
+                            aria-pressed={selectedSegmentId === segment.id}
+                            disabled={segment.path.length < 2}
+                            data-wind-alert={windy}
+                            onClick={() => locateSegment(route.id, segment.id)}
+                          >
+                            <span className="segment-list__id">{segment.id}</span>
+                            <span className="segment-list__description">
+                              <strong>{segment.label}</strong>
+                              {windy && <small>Wind alert</small>}
+                            </span>
+                            <span className="segment-list__readings">
+                              <span>{measurement(segment.meanWindMps, 'm/s')}</span>
+                              <span>{walkingTime(segment.walkSeconds)}</span>
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              );
+            })}
+            <p className="delay-note">
+              {source === 'demo'
+                ? 'Wind speeds are simulated. Walking times are estimated from mapped distance and exclude signal and wind delays.'
+                : 'Mapped distances are available. Field walking times and wind readings are pending.'}
+            </p>
+          </div>
         </div>
       )}
       {view === 'route-insights' && (
