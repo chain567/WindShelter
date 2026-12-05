@@ -1,6 +1,6 @@
 # WindShelter
 
-WindShelter compares two walks from 370 Jay Street to the Jay St–MetroTech subway entrance at Bridge and Willoughby. Choose either route to see its estimated walking time and time-weighted average wind level. The map highlights the chosen route and any windy segments.
+WindShelter compares two walks from Clark Hall at 55 Clark Street to NYU Tandon at 6 MetroTech Center. Choose a route to see its mapped distance, estimated walking time, and time-weighted average wind speed. The map highlights the chosen route and wind alerts. The table below includes the distance and strongest segment recorded in the demo dataset.
 
 ## Run locally
 
@@ -17,14 +17,14 @@ Open the local URL printed by Vite, usually <http://localhost:5173>. Use Ctrl+C 
 
 ## Try the demo
 
-The page opens with simulated walking times and wind speeds. Compare both route cards, then select a route by its name or by tapping the map. Walking-time differences compare baseline durations. Wind-related delay is unknown.
+The page opens with distance-based walking times and simulated wind speeds. Compare both route cards, then select a route by its name or by tapping the map.
 
-| Route | Estimated walk | Estimated average wind | Windy segment |
-| --- | ---: | --- | --- |
-| Willoughby Street | 3 min 40 sec | Light wind · 4.00 m/s | None |
-| MetroTech Commons | 4 min 22 sec | Light wind · 2.69 m/s | B2, 30 s at 8 m/s |
+| Route | Mapped distance | Estimated walk | Simulated average wind | Highest segment mean |
+| --- | ---: | ---: | ---: | --- |
+| Via Tillary Street | 845 m | 10 min 26 sec | 5.32 m/s | 8.6 m/s over 223 m |
+| Via Pierrepont Street | 1,012 m | 12 min 31 sec | 3.37 m/s | 4.2 m/s over 180 m |
 
-The prototype labels 0 m/s as no wind, values above 0 and below 7 m/s as light wind, and values at or above 7 m/s as strong wind. Select a segment to inspect its estimate. Switch to **Field survey** to see field data, with pending estimates shown for missing measurements.
+The demo highlights segments with a mean wind speed of at least 7 m/s. The route card lists each segment that crosses the alert threshold. Switch to **Field survey** to see field data, with pending estimates shown for missing measurements.
 
 ## Run the tests
 
@@ -46,7 +46,7 @@ The build type-checks the app and writes the static site to `dist/`. Open the UR
 
 ## Source guide
 
-- [App.tsx](src/App.tsx) connects the route selection, wind level, and selected map segment.
-- [Segment scenarios](src/segments/scenarios.ts) define the routes and observations. [Field notes](docs/field-notes.md) record the mapped endpoints and survey procedure.
+- [App.tsx](src/App.tsx) connects route selection and local wind alerts.
+- [Segment scenarios](src/segments/scenarios.ts) define the routes and observations. [Clark commute notes](docs/clark-commute.md) record the map and data sources.
 - [Route ranking](src/segments/rankRoutes.ts) calculates walking times, average wind speeds, and segment alerts.
 - [RouteMap.tsx](src/components/RouteMap.tsx) draws the routes and shows segment details.
