@@ -1,26 +1,204 @@
-// STUB: Role 2 replaces this file
-import type { RouteMapProps } from '../types';
-import { ROUTE_COLORS } from '../lib/contracts';
+﻿import { useEffect } from 'react';
+import { latLngBounds } from 'leaflet';
+import {
+  CircleMarker,
+  MapContainer,
+  Pane,
+  Polyline,
+  Popup,
+  TileLayer,
+  Tooltip,
+  useMap,
+} from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
+import type { Scenario } from '../segments/types';
 import './RouteMap.css';
 
-export function RouteMap({ scenario, recommendedRouteId, selectedPointId, onSelectPoint }: RouteMapProps) {
+type RouteMapProps = {
+  scenario: Scenario;
+  recommendedRouteId: string | null;
+  windySegmentIds: string[];
+  selectedSegmentId: string | null;
+  onSelectSegment: (id: string) => void;
+};
+
+const routeColors = ['#185ba4', '#6943a5'];
+const defaultCenter: [number, number] = [40.6924, -73.9875];
+const warningColor = '#d45500';
+const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+
+function FitScenario({ scenario }: { scenario: Scenario }) {
+  const map = useMap();
+  const bounds = latLngBounds(
+    scenario.routes.flatMap(({ segments }) =>
+      segments.flatMap(({ path }) => path.length >= 2 ? path : []),
+    ),
+  );
+  const valid = bounds.isValid();
+  const south = valid ? bounds.getSouth() : null;
+  const west = valid ? bounds.getWest() : null;
+  const north = valid ? bounds.getNorth() : null;
+  const east = valid ? bounds.getEast() : null;
+
+  useEffect(() => {
+    if (south === null || west === null || north === null || east === null) {
+      map.setView(defaultCenter, 15, { animate: false });
+      return;
+    }
+
+    map.fitBounds([[south, west], [north, east]], {
+      padding: [34, 34],
+      maxZoom: 17,
+      animate: false,
+    });
+  }, [map, scenario.source, scenario.label, south, west, north, east]);
+
+  return null;
+}
+
+export function RouteMap({
+  scenario,
+  recommendedRouteId,
+  windySegmentIds,
+  selectedSegmentId,
+  onSelectSegment,
+}: RouteMapProps) {
+  const routeLayers = scenario.routes.map((route, index) => ({
+    route,
+    segments: route.segments.filter(({ path }) => path.length >= 2),
+    color: routeColors[index % routeColors.length],
+    dashArray: index % 2 === 0 ? undefined : '8 6',
+  }));
+  const segments = routeLayers.flatMap((layer) => layer.segments);
+  const windyIds = new Set(windySegmentIds);
+  const windySegments = segments.filter(({ id }) => windyIds.has(id));
+  const selected = segments.find(({ id }) => id === selectedSegmentId);
+  const endpoints = new Map<string, { position: [number, number]; label: string }>();
+
+  for (const layer of routeLayers) {
+    const first = layer.route.segments[0]?.path;
+    const last = layer.route.segments.at(-1)?.path;
+    const start = first && first.length >= 2 ? first[0] : undefined;
+    const finish = last && last.length >= 2 ? last[last.length - 1] : undefined;
+
+    if (start) endpoints.set(`start,${start.join(',')}`, { position: start, label: '起点' });
+    if (finish) endpoints.set(`finish,${finish.join(',')}`, { position: finish, label: '终点' });
+  }
+
   return (
-    <section className="map-placeholder" aria-label="Route schematic">
-      <h2>Route schematic</h2>
-      <p>370 Jay Street to the subway entrance</p>
-      <ul>
-        {scenario.routes.map(route => (
-          <li key={route.id} style={{ borderColor: ROUTE_COLORS[route.id] }}>
-            <strong>{route.label}</strong>
-            {recommendedRouteId === route.id && <span>Recommended</span>}
-            {route.pointIds.map(id => {
-              const point = scenario.points.find(candidate => candidate.id === id);
-              return point && <button key={id} type="button" aria-pressed={selectedPointId === id}
-                onClick={() => onSelectPoint(id)}>{point.label}</button>;
-            })}
-          </li>
+    <section className="wind-shelter-map" aria-label="步行路线与路段风速">
+      <MapContainer
+        className="wind-shelter-map__canvas"
+        center={defaultCenter}
+        zoom={15}
+        scrollWheelZoom={false}
+      >
+        <TileLayer
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution={'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}
+        />
+        <FitScenario scenario={scenario} />
+        {routeLayers.flatMap(({ route, segments: routeSegments, color, dashArray }) =>
+          routeSegments.map((segment) => (
+            <Polyline
+              key={segment.id}
+              positions={segment.path}
+              className="wind-shelter-map__segment"
+              pathOptions={{
+                color,
+                dashArray,
+                weight: route.id === recommendedRouteId ? 7 : 4,
+                opacity: 1,
+              }}
+              bubblingMouseEvents={false}
+              eventHandlers={{ click: () => onSelectSegment(segment.id) }}
+            >
+              <Popup autoPan={false}>
+                <strong>{segment.label}</strong>
+                <div>
+                  代表平均风速：{segment.meanWindMps === null
+                    ? '未测量'
+                    : `${numberFormat.format(segment.meanWindMps)} m/s`}
+                </div>
+                <div>
+                  步行用时：{segment.walkSeconds === null
+                    ? '未记录'
+                    : `${numberFormat.format(segment.walkSeconds)} 秒`}
+                </div>
+              </Popup>
+            </Polyline>
+          )),
+        )}
+        {[...endpoints].map(([key, { position, label }]) => (
+          <CircleMarker
+            key={key}
+            center={position}
+            radius={5}
+            interactive={false}
+            pathOptions={{ color: '#172b3a', fillColor: '#fff', fillOpacity: 1, weight: 2 }}
+          >
+            <Tooltip direction="top" offset={[0, -5]} permanent>{label}</Tooltip>
+          </CircleMarker>
         ))}
-      </ul>
+        <Pane name="wind-shelter-selection" style={{ zIndex: 390, pointerEvents: 'none' }}>
+          {selected && (
+            <>
+              <Polyline
+                positions={selected.path}
+                interactive={false}
+                className="wind-shelter-map__selection"
+                pathOptions={{ color: '#172b3a', weight: 15, opacity: 1 }}
+              />
+              <Polyline
+                positions={selected.path}
+                interactive={false}
+                pathOptions={{ color: '#fff', weight: 10, opacity: 1 }}
+              />
+            </>
+          )}
+        </Pane>
+        <Pane name="wind-shelter-warnings" style={{ zIndex: 420, pointerEvents: 'none' }}>
+          {windySegments.map(({ id, path }) => (
+            <Polyline
+              key={id}
+              positions={path}
+              interactive={false}
+              className="wind-shelter-map__warning"
+              pathOptions={{ color: warningColor, weight: 8, opacity: 1 }}
+            />
+          ))}
+        </Pane>
+      </MapContainer>
+
+      {segments.length === 0 && <p role="status">此场景暂无可绘制的路段。</p>}
+      {segments.length > 0 && (
+        <ul className="wind-shelter-map__legend" aria-label="地图图例">
+          {routeLayers.filter((layer) => layer.segments.length > 0).map(({ route, color, dashArray }) => (
+            <li key={route.id}>
+              <span
+                className="wind-shelter-map__line"
+                aria-hidden="true"
+                style={{
+                  borderColor: color,
+                  borderTopStyle: dashArray ? 'dashed' : 'solid',
+                  borderTopWidth: route.id === recommendedRouteId ? 5 : 3,
+                }}
+              />
+              {route.label}{route.id === recommendedRouteId && '（推荐）'}
+            </li>
+          ))}
+          {windySegments.length > 0 && (
+            <li>
+              <span
+                className="wind-shelter-map__line"
+                aria-hidden="true"
+                style={{ borderTop: `5px solid ${warningColor}` }}
+              />
+              路段风速提醒
+            </li>
+          )}
+        </ul>
+      )}
     </section>
   );
 }
