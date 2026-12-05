@@ -34,7 +34,7 @@ The current field fixtures contain the public route geometry and a regional weat
 ## Data integration
 
 - The existing application reads the point-format `src/data/demo.json` and `src/data/field.json`. Its demo point readings and walk times are simulated.
-- The detailed segment design reads `demoScenario` and `fieldScenario` from `src/data/scenarios.ts`. The shared type is used when it exports a segment-based `Scenario`.
+- The segment application reads `demoScenario` and `fieldScenario` from `src/segments/scenarios.ts`, using the shared type in `src/segments/types.ts`. Both names are also exported by `src/data/scenarios.ts`.
 - In the segment demo, A is **220 s at 4.00 m/s**. B is **262 s at 704/262 m/s**. B2 is the only segment at or above the demo threshold of **7 m/s** and is **8 m/s for 30 s**. A 41-second budget permits A only. A 42-second budget also permits B.
 
 [NYU's Jay Street entrance directions](https://engineering.nyu.edu/research/centers/cusp/get-touch-cusp) · [MTA Subway Entrances and Exits](https://data.ny.gov/Transportation/MTA-Subway-Entrances-and-Exits-2024/i9wp-a4ja/about_data) · [OpenStreetMap pedestrian geometry attribution](https://www.openstreetmap.org/copyright)

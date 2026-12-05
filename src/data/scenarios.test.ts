@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import pointDemo from './demo.json';
 import pointField from './field.json';
 import { demoScenario, fieldScenario } from './scenarios';
+import { rankRoutes } from '../segments/rankRoutes';
 
 function assertBrooklynPosition([lat, lng]: number[]) {
   expect(lat).toBeGreaterThan(40.69);
@@ -52,5 +53,10 @@ describe('WindShelter data', () => {
     const alerts = [...a.segments, ...b.segments].filter(segment => segment.meanWindMps >= 7);
     expect(alerts.map(({ id, walkSeconds, meanWindMps }) => ({ id, walkSeconds, meanWindMps })))
       .toEqual([{ id: 'B2', walkSeconds: 30, meanWindMps: 8 }]);
+    expect([30, 41, 42, 60].map(budget => rankRoutes(demoScenario, budget).recommendedId))
+      .toEqual(['A', 'A', 'B', 'B']);
+    expect(rankRoutes(fieldScenario, 60)).toMatchObject({
+      status: 'insufficient-data', recommendedId: null,
+    });
   });
 });
