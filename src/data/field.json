@@ -1,0 +1,106 @@
+{
+  "label": "Field measurements",
+  "source": "field",
+  "conditions": {
+    "measuredAt": null,
+    "station": null,
+    "windFrom": null,
+    "windDegrees": null,
+    "windMps": null,
+    "note": null
+  },
+  "routes": [
+    {
+      "id": "A",
+      "label": "Route A",
+      "path": [
+        [
+          40.6928,
+          -73.9877
+        ],
+        [
+          40.6932,
+          -73.9877
+        ],
+        [
+          40.6936,
+          -73.987
+        ],
+        [
+          40.6936,
+          -73.9859
+        ]
+      ],
+      "walkSeconds": [],
+      "pointIds": [
+        "A1",
+        "A2"
+      ]
+    },
+    {
+      "id": "B",
+      "label": "Route B",
+      "path": [
+        [
+          40.6928,
+          -73.9877
+        ],
+        [
+          40.6925,
+          -73.9871
+        ],
+        [
+          40.6928,
+          -73.986
+        ],
+        [
+          40.6936,
+          -73.9859
+        ]
+      ],
+      "walkSeconds": [],
+      "pointIds": [
+        "B1",
+        "B2"
+      ]
+    }
+  ],
+  "points": [
+    {
+      "id": "A1",
+      "label": "Point A1",
+      "position": [
+        40.6932,
+        -73.9877
+      ],
+      "samples": []
+    },
+    {
+      "id": "A2",
+      "label": "Point A2",
+      "position": [
+        40.6936,
+        -73.987
+      ],
+      "samples": []
+    },
+    {
+      "id": "B1",
+      "label": "Point B1",
+      "position": [
+        40.6925,
+        -73.9871
+      ],
+      "samples": []
+    },
+    {
+      "id": "B2",
+      "label": "Point B2",
+      "position": [
+        40.6928,
+        -73.986
+      ],
+      "samples": []
+    }
+  ]
+}

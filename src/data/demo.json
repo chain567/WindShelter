@@ -1,0 +1,168 @@
+{
+  "label": "Simulated demo",
+  "source": "demo",
+  "conditions": {
+    "measuredAt": null,
+    "station": null,
+    "windFrom": null,
+    "windDegrees": null,
+    "windMps": null,
+    "note": "Route and point coordinates near 370 Jay Street are placeholders."
+  },
+  "routes": [
+    {
+      "id": "A",
+      "label": "Route A",
+      "path": [
+        [
+          40.6928,
+          -73.9877
+        ],
+        [
+          40.6932,
+          -73.9877
+        ],
+        [
+          40.6936,
+          -73.987
+        ],
+        [
+          40.6936,
+          -73.9859
+        ]
+      ],
+      "walkSeconds": [
+        218,
+        220,
+        224
+      ],
+      "pointIds": [
+        "A1",
+        "A2"
+      ]
+    },
+    {
+      "id": "B",
+      "label": "Route B",
+      "path": [
+        [
+          40.6928,
+          -73.9877
+        ],
+        [
+          40.6925,
+          -73.9871
+        ],
+        [
+          40.6928,
+          -73.986
+        ],
+        [
+          40.6936,
+          -73.9859
+        ]
+      ],
+      "walkSeconds": [
+        260,
+        262,
+        265
+      ],
+      "pointIds": [
+        "B1",
+        "B2"
+      ]
+    }
+  ],
+  "points": [
+    {
+      "id": "A1",
+      "label": "Point A1",
+      "position": [
+        40.6932,
+        -73.9877
+      ],
+      "samples": [
+        {
+          "measuredAt": "Simulated round 1",
+          "meanMps": 6.5,
+          "maxMps": 7.2
+        },
+        {
+          "measuredAt": "Simulated round 2",
+          "meanMps": 6.8,
+          "maxMps": 7.5
+        },
+        {
+          "measuredAt": "Simulated round 3",
+          "meanMps": 7.1,
+          "maxMps": 7.8
+        }
+      ]
+    },
+    {
+      "id": "A2",
+      "label": "Point A2",
+      "position": [
+        40.6936,
+        -73.987
+      ],
+      "samples": [
+        {
+          "measuredAt": "Simulated round 1",
+          "meanMps": 5.0,
+          "maxMps": 5.7
+        },
+        {
+          "measuredAt": "Simulated round 2",
+          "meanMps": 5.2,
+          "maxMps": 5.9
+        },
+        {
+          "measuredAt": "Simulated round 3",
+          "meanMps": 5.6,
+          "maxMps": 6.3
+        }
+      ]
+    },
+    {
+      "id": "B1",
+      "label": "Point B1",
+      "position": [
+        40.6925,
+        -73.9871
+      ],
+      "samples": [
+        {
+          "measuredAt": "Simulated round 1",
+          "meanMps": 3.9,
+          "maxMps": 4.6
+        },
+        {
+          "measuredAt": "Simulated round 2",
+          "meanMps": 4.3,
+          "maxMps": 5.0
+        }
+      ]
+    },
+    {
+      "id": "B2",
+      "label": "Point B2",
+      "position": [
+        40.6928,
+        -73.986
+      ],
+      "samples": [
+        {
+          "measuredAt": "Simulated round 1",
+          "meanMps": 3.4,
+          "maxMps": 4.1
+        },
+        {
+          "measuredAt": "Simulated round 2",
+          "meanMps": 3.8,
+          "maxMps": 4.5
+        }
+      ]
+    }
+  ]
+}

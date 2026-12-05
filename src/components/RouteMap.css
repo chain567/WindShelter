@@ -1,0 +1,15 @@
+/* STUB: Role 2 replaces this file */
+.map-placeholder { padding: clamp(1rem, 4vw, 3rem); }
+.map-placeholder h2 { margin: 0; }
+.map-placeholder ul { list-style: none; margin: 1.5rem 0 0; padding: 0; }
+.map-placeholder li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: .65rem;
+  margin-bottom: .65rem;
+  background: #F5F7F8;
+  border-left: .3rem solid;
+}
+.map-placeholder li span { font-size: .85rem; }
